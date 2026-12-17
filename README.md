@@ -1,5 +1,7 @@
 # Exact 2-Adic Floquet Complexity, Volume-Law Approximate Stabilizer Rank, and Symplectic Lagrangian Bounds for Clifford+T Synthesis
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25321646.svg)](https://doi.org/10.5281/zenodo.25321646)
+
 **Coglib Research Group**
 
 This repository contains two standalone companion papers (English PDF, LaTeX source, English Markdown, and Chinese Markdown) together with five exact Python verification scripts certifying all finite arithmetic witnesses, lattice packings, rational interval enclosures, and exhaustive enumerations used in the papers.

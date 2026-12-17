@@ -4,6 +4,7 @@ title: "Exact 2-Adic Floquet Complexity, Volume-Law Approximate Stabilizer Rank,
 authors:
   - name: "Coglib Research Group"
 version: "1.0.1"
+doi: "10.5281/zenodo.25321646"
 date-released: "2026-12-17"
 license: CC-BY-4.0
 repository-code: "https://github.com/Hamiogian/floquet-magic-symplectic-synthesis"
