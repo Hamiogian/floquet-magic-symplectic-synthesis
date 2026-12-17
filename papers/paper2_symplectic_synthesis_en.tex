@@ -1,0 +1,590 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sde}{\operatorname{sde}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\CCZ}{\mathrm{CCZ}}
+\newcommand{\SWAP}{\mathrm{SWAP}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+
+\title{\textbf{Symplectic Lagrangian Degree, Coisotropic Reduction, Universal Degree-$3$ Short-Word Exclusion, and Dual-Embedding Minor Bounds for Clifford+$T$ Synthesis}}
+
+\author{Coglib Research Group\\
+\small Companion Paper II of II}
+
+\date{December 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{quote}
+\small\noindent\textbf{Attribution \& Scope Notice.}
+All theorems, proofs, and exact machine-verified certificates in this paper were derived and adversarially audited across three AI model families (Gemini 4 Neon, GPT-6.3 Astra, and Claude Opus 5.5) operating as the Coglib Research Group (no human personal authorship is claimed). This manuscript is released solely as an open, non-peer-reviewed technical record and does not compete with or claim formal peer-reviewed publication or blanket priority over concurrent literature; we warmly welcome human researchers who independently verify, reconstruct, extend, or integrate these results to bring them into formal peer-reviewed literature under their own scholarly responsibility, in accordance with journal authorship and disclosure policies (with transparent citation to this record where appropriate). This paper is the \emph{circuit-synthesis and symplectic-geometry companion} to Paper~I (\emph{Exact Thermodynamic-Limit $2$-Adic Floquet Complexity and Volume-Law Approximate Stabilizer Rank of Interacting Spin Systems}~\cite{CRGI}). The core circuit-synthesis theorems and proofs (Sections~\ref{sec:lagrangian}--\ref{sec:continuous}) do not depend on Companion Paper~I or Labib--Russo; Appendix~\ref{app:crofton} invokes the abelian-code Gaussian cut formula of Arithmetic Tensor Geometry~\cite{ATG26} as an explicit cited input, and Section~\ref{sec:verification} documents finite exact computational checks and certificates rather than formal machine verification of every analytical proof. We explicitly separate ancilla-free exact synthesis, borrowed-ancilla synthesis, continuous-fidelity gate approximation, and dual- vs.\ single-embedding minor bounds throughout (Section~\ref{sec:scope}).
+\end{quote}
+
+\begin{abstract}
+We introduce a symplectic-geometric and algebraic-number-theoretic toolkit for lower-bounding the exact and approximate Clifford+$T$ gate complexity of multi-qubit unitaries, uniting $\F_2$-Lagrangian geometry of Pauli paths, exact coisotropic symplectic reduction, mod-$8$ phase-polynomial rigidity, and Galois dual-embedding determinant inequalities:
+\begin{enumerate}
+\item \textbf{Pauli-Path Symplectic Lagrangian Boolean Degree Bound (Section~\ref{sec:lagrangian}):} Pulling Cliffords to the input side, any $t$-gate Clifford+$T$ circuit $U = e^{i\phi} W C_{\mathrm{in}}$ induces a $2n$-dimensional Lagrangian subspace $\mathcal{L}_U = (S_{\mathrm{in}}^{-1} \oplus I_{2n})\mathcal{L}_W \subset \F_2^{4n}$ and internal path-interference freedom $k = \dim(\ker P \cap \ker L)$ obeying $t = s(U) \iff k = 0$, where $s(U) := \sde_{\sqrt{2}}(R_U)$ is the smallest $\sqrt{2}$-denominator exponent of the Pauli Transfer Matrix (PTM) $R_U$. Working in the \emph{phaseless Weyl basis} $W_x = X^a Z^b$---where unreduced affine plane sums obey a sharp Gaussian valuation bound $v_{\sqrt{2}}(S) \ge h$ that fails in the Hermitian Pauli basis (demonstrated by an explicit $2$-qubit counterexample, $6$ vs.\ $4 - 4i$)---and contracting $(\sqrt{2})\Z[\zeta_8] \cap \Z[\sqrt{2}] = \sqrt{2}\Z[\sqrt{2}]$, we prove
+\[
+\max_{z \in \F_2^{4n}} \deg_{\F_2}\!\left(f_U|_{z + \mathcal{L}_U}\right) \le (t - s(U)) - k,
+\]
+where $f_U := (\sqrt{2}^{s(U)} R_U) \bmod \sqrt{2}$ is the top-layer Boolean PTM. Consequently, defining the symplectic Lagrangian degree $\mathfrak{d}(f_U) := \min_{\mathcal{L}\text{ Lagrangian}} \max_z \deg_{\F_2}(f_U|_{z + \mathcal{L}})$, every unitary with $\mathfrak{d}(f_U) > 0$ obeys $\T(U) \ge s(U) + \mathfrak{d}(f_U) + 1$.
+
+\item \textbf{Exact Coisotropic Reduction, Borrowed-Ancilla Invariance, and Linear Separation from the Four Specified Baselines (Section~\ref{sec:coisotropic}):} Proving denominator additivity $s(U \otimes V) = s(U) + s(V)$ and an exact coisotropic codimension-degree identity $\deg(f_U|_{z+\mathcal{L}}) = \codim_{\mathcal{L}}(\mathcal{L}\cap\widetilde{C}) + \deg(F|_{\pi(c)+K})$ (on every coset meeting $z_0 + \widetilde{C}$, and $-\infty$ on disjoint cosets), we show that both $s$ and $\mathfrak{d}$ are invariant under arbitrary \emph{borrowed ancillas} $U \otimes I_{2^a}$, while tensoring with $(HT)^h$ shifts $s$ by $+h$ and leaves $\mathfrak{d}$ unchanged. Using independent-transversal induction, dual-symplectic $2$-cycle pairing, and explicit ambient-shift expansion, we prove $\mathfrak{d}(\prod_{i=1}^m F^{(r_i)}) = m$ for arbitrary multi-body blocks $r_1, \dots, r_m \ge 3$. This establishes:
+\[
+\T_{\mathrm{borrowed}}\!\left(\CCZ^{\otimes m} \otimes (HT)^{2m}\right) \ge 5m + 1 \qquad (m \ge 1,\;\text{ancilla-free}),
+\]
+simultaneously and linearly surpassing $\sde$ ($4m$), unitary stabilizer nullity ($3m + 2$~\cite{JW23}), the $T$-normalized Choi dyadic monotone ($4m$~\cite{BCG20}), and the normalized channel-robustness / magic-capacity baseline ($\le 4m + O(1)$~\cite{Jon13,SC19}); and for pure $r$-body blocks ($r \ge 4$),
+\[
+\T_{\mathrm{borrowed}}\!\left((C^{r-1}Z)^{\otimes m}\right) \ge (2r - 3)m + 1 \qquad (\text{ancilla-free for all } m \ge 2),
+\]
+linearly surpassing $\sde$ ($(2r - 4)m$), nullity ($rm$), and the $T$-normalized Choi dyadic monotone without appending $(HT)^h$.
+
+\item \textbf{$\CCZ$ Rigidity and Universal Degree-$3$ Boolean-Phase Short-Word Exclusion (Section~\ref{sec:cubic}):} We prove that $3$-qubit $\CCZ$ is uniquely determined by $(s = 2, f_U = f_{\CCZ})$ up to right Clifford multiplication ($\CCZ\cdot\mathcal{C}_3$) and exhaustively classify all $5{,}040$ shortest ($7$-gate) normal-form axis words ($30$ orbits, all commuting with $(t, k, \rank P) = (7, 4, 3)$). For \emph{any} diagonal Boolean phase unitary $U = \diag((-1)^{g(x)})$ whose algebraic normal form has \emph{exact degree $\deg_{\F_2}(g) = 3$} (on any number of qubits and with arbitrary borrowed ancillas), a two-stage radical reduction coupled with mod-$8$ self-orthogonality and column flatness proves
+\[
+\T_{\mathrm{borrowed}}(U) \ge \nu_{\mathrm{stab}}(U) + 3,
+\]
+yielding immediate exact-synthesis lower bounds $\T_{\mathrm{borrowed}} \ge n + 3$ for all 1D $3$-body open chains ($n \ge 5$) and exact-synthesis lower bounds $9, 12, 9, 15$ for small 2D triangular SPT patches.
+
+\item \textbf{Continuous-Fidelity Coverage, $2^m \times 2^m$ Dual-Embedding Tensor-Minor Separation, and Single-Embedding Weak-$\SWAP$ Bounds (Section~\ref{sec:continuous}):} We prove the entanglement-fidelity coverage bound $t \ge \lceil\log_2 K_U(1 - \eta^2)\rceil$ (with exact evaluations of the coverage number $K_U(1 - \eta^2)$ for the specified flat-column case and continuous-angle $3$-body Ising ladders, without claiming universal tightness of the resulting $T$-count lower bound); construct an explicit $2$-qubit $8$-$T$ witness whose $2^m \times 2^m$ flattened tensor-power minors prove $t \ge 8m$---linearly separating from the strongest scalar PTM entry product-norm bound ($6m$) and exceeding even exhaustive two-copy $2 \times 2$ absolute product-norm minor bounds ($15$ vs.\ $16$; whereas the $2$-adic valuation bound of Proposition~\ref{prop:minors}(1) already reaches $16$)---with dual-embedding perturbation stability $t(V) \ge 8m - 2\log_2(1 + \alpha)$ ($0 \le \alpha < 1$); and prove a complete single-embedding physical-error bound $t \ge \log_2 r + \log_2 \frac{1}{\Delta + \eta}$ for collective weak exchange $e^{-i\theta\,\SWAP_{A,B}}$, transparently showing its equivalence with first-order entry counting. Appendix~\ref{app:entanglement} records two standalone continuous-state entanglement results: a $3$-copy graph-state proof of the Arithmetic Tensor Geometry stabilizer Crofton identity and an elementary all-cut-equal multipartite strong-converse SLOCC fidelity bound.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Comparison with Prior Baselines}
+\label{sec:intro}
+
+Determining the minimum number of non-Clifford $T$ (or $T^\dagger$) gates required to synthesize a target multi-qubit unitary $U$---exactly or up to a prescribed error---is a cornerstone problem in fault-tolerant quantum computing. While upper bounds are obtained by explicit circuit constructions, \emph{non-trivial lower bounds} that remain valid in the presence of arbitrary interleaved Clifford gates (including Hadamards) and borrowed ancillas are scarce:
+
+\begin{enumerate}
+\item \textbf{Smallest denominator exponent ($\sde$)}~\cite{GKMR14}: Since each $T$-gate introduces at most one factor of $1/\sqrt{2}$ in the Pauli Transfer Matrix $R_U$, $\T_{\mathrm{borrowed}}(U) \ge s(U) := \sde_{\sqrt{2}}(R_U)$. However, $\sde$ inspects only the maximum denominator order and ignores the algebraic structure of the top denominator layer.
+\item \textbf{Unitary stabilizer nullity ($\nu_{\mathrm{stab}}$)}~\cite{JW23}: Taking the codimension of the input Pauli-label subspace mapped to signed Paulis yields $\T_{\mathrm{borrowed}}(U) \ge \nu_{\mathrm{stab}}(U)$, which saturates at $2n$ on $n$ qubits and cannot exceed $2$ on any single-qubit gate $(HT)^h$.
+\item \textbf{Choi dyadic monotone and channel robustness / magic capacity}~\cite{BCG20,SC19}: The $T$-normalized Choi dyadic monotone equals $s(U)$ on exact Clifford+$T$ unitaries, while submultiplicative channel robustness / magic capacity $\log_2 \mathcal{R}_*(U) / \log_2 \sqrt{2}$ is upper-bounded by adaptive measurement-assisted magic-injection gadgets (such as Jones's $4$-$T$ $\CCZ$ gadget~\cite{Jon13}) and therefore cannot exceed $4m + O(1)$ on $\CCZ^{\otimes m} \otimes (HT)^{2m}$.
+\item \textbf{Specialized Hadamard-free / clean-ancilla bounds} (e.g., Mazumder~\cite{Maz26}, yielding $6m + 1$ for Hadamard-free clean-ancilla circuits): Such bounds crucially exploit the absence of internal Hadamards and do not apply to general Clifford+$T$ synthesis with arbitrary interleaved Cliffords.
+\end{enumerate}
+
+In this paper we introduce a genuinely geometric obstruction to short Clifford+$T$ circuits: \emph{the symplectic Lagrangian Boolean degree $\mathfrak{d}(f_U)$} of the top-layer Boolean PTM $f_U = (\sqrt{2}^{s(U)} R_U) \bmod \sqrt{2}$. For any borrowed-ancilla extension $\widetilde{U} := U \otimes I_{2^a}$ ($a \ge 0$), every $t$-gate decomposition carves out a $2(n+a)$-dimensional Lagrangian subspace $\mathcal{L}_{\widetilde{U}} \subset \F_2^{4(n+a)}$ inside the $4(n+a)$-dimensional endpoint symplectic space on which every affine coset restriction of $f_{\widetilde{U}}$ has Boolean algebraic normal form (ANF) degree at most $(t - s(\widetilde{U})) - k$, which then reduces back to $f_U$ via coisotropic reduction (Proposition~\ref{prop:coisotropic}). Whenever $\mathfrak{d}(f_U) > 0$, internal path interference is forced ($k \ge 1$), giving the additive boost $\T_{\mathrm{borrowed}}(U) \ge s(U) + \mathfrak{d}(f_U) + 1$ directly on top of $\sde$ (Theorems~\ref{thm:lagrangian}--\ref{thm:multiblock}, Proposition~\ref{prop:coisotropic}). Complementarily, for arbitrary exact degree-$3$ Boolean phase unitaries $U = \diag((-1)^{g(x)})$, a two-stage radical alignment plus mod-$8$ self-orthogonality and column flatness forbids all borrowed-ancilla words of length $\le \nu_{\mathrm{stab}}(U) + 2$ (Theorem~\ref{thm:cubic}). Finally, for continuous-angle targets and higher-order tensor structure, we establish exact Pauli column coverage bounds (Proposition~\ref{prop:fidelity}), $2^m \times 2^m$ dual-embedding determinant minors linearly separating from all scalar entry product-norm bounds (Proposition~\ref{prop:minors}), and single-embedding physical-error bounds for collective weak exchange (Proposition~\ref{prop:swap}).
+
+In Companion Paper~I~\cite{CRGI}, Theorems~\ref{thm:lagrangian}--\ref{thm:multiblock} and Proposition~\ref{prop:coisotropic} are invoked solely for strengthened multi-copy lower bounds on finite-width Floquet fixed points (Section~4), and Theorem~\ref{thm:cubic} is invoked solely for lower bounds on exact-synthesis $T$-counts of small 2D SPT patches (Section~5.2); Paper~I's thermodynamic-limit Floquet slope theorems do not depend on Paper~II. The core circuit-synthesis arguments in Sections~\ref{sec:lagrangian}--\ref{sec:continuous} are independent of Companion Paper~I and Labib--Russo; determinant feasibility and comparisons with prior resource monotones use the explicitly cited literature (Appendix~\ref{app:crofton} cites~\cite{ATG26}), and Section~\ref{sec:verification} documents five exact Python suites providing finite computational checks and certificates.
+
+\section{Preliminaries, Pauli Bases, and Exact-Synthesis Conventions}
+\label{sec:prelim}
+
+Let $V = \F_2^{2n}$ carry the standard symplectic form $[x, x'] = a \cdot b' + b \cdot a' \pmod 2$ for $x = (a, b)$, $x' = (a', b') \in \F_2^n \times \F_2^n$, represented by $J = \left(\begin{smallmatrix} 0 & I_n \\ I_n & 0 \end{smallmatrix}\right)$. Define the $Y$-weight $w(x) := \abs{a \wedge b} = \sum_{q=1}^n a_q b_q \in \Z_{\ge 0}$, the \emph{phaseless Weyl basis} $W_x := X^a Z^b$, and the \emph{Hermitian Pauli basis} $H_x := i^{w(x)} W_x$ (so $W_x = i^{-w(x)} H_x$ and $W_y^\dagger = i^{w(y)} H_y$). For an $n$-qubit unitary $U$, the Pauli Transfer Matrix (PTM, or channel representation~\cite{GKMR14}) is
+\[
+R_{y, x} := 2^{-n} \Tr(H_y U H_x U^\dagger) \qquad (\text{row } y = \text{output},\; \text{column } x = \text{input}),
+\]
+and the Weyl-basis PTM $R^W_{y, x} := 2^{-n} \Tr(W_y^\dagger U W_x U^\dagger)$ (satisfying $U W_x U^\dagger = \sum_y R^W_{y, x} W_y$) relates to $R$ by
+\[
+R^W_{y, x} = i^{w(y) - w(x)} R_{y, x}.
+\]
+
+Let $\rho := \sqrt{2}$ with valuation $v_\rho(\rho) = 1$, $v_\rho(2) = 2$, $v_\rho(0) = \infty$ (so $v_2 = \frac{1}{2}v_\rho$). Every exact Clifford+$T$ unitary $U$ admits an exact matrix representative in $\Z[\zeta_8, 1/\sqrt{2}]^{2^n \times 2^n}$ (up to global phase $e^{i\phi}$, while arbitrary global-phase representatives $e^{i\phi} U$ need not have ring entries), and its global-phase-invariant PTM $R_U$ always has entries in $\Z[1/\sqrt{2}]^{4^n \times 4^n}$. Define:
+\begin{itemize}
+\item $\T(U)$: the minimum number of $T$ or $T^\dagger$ gates over all ancilla-free, measurement-free Clifford+$T$ circuits implementing $e^{i\phi} U$ for some $\phi \in \R$ ($\T(U) = \infty$ if no such circuit exists);
+\item $\T_{\mathrm{borrowed}}(U) := \inf_{a \in \Z_{\ge 0}} \T(U \otimes I_{2^a})$: the minimum $T$-gate count allowing any finite number $a$ of borrowed ancillas acting strictly as $e^{i\phi} U \otimes I_{2^a}$;
+\item $s = s(U) := \sde_\rho(R_U) := \min\{m \in \Z_{\ge 0} : \rho^m R_U \in \Z[\rho]^{4^n \times 4^n}\}$;
+\item the top-layer Boolean matrix $M_U := (\rho^s R_U) \bmod \rho \in \F_2^{4^n \times 4^n}$ and Boolean function $f_U(x, y) := (M_U)_{y, x}$ on $V \oplus V$ equipped with the endpoint symplectic form $\Omega((x, y), (x', y')) := [x, x'] + [y, y']$;
+\item the \emph{symplectic Lagrangian degree} $\mathfrak{d}(f_U) := \min_{\mathcal{L}\text{ Lagrangian}} \max_{z \in V \oplus V} \deg_{\F_2}(f_U|_{z + \mathcal{L}})$, using the convention $\deg_{\F_2}(0) := -\infty$;
+\item the unitary stabilizer nullity $\nu_{\mathrm{stab}}(U) := 2n - \log_2 \#\{x \in V : U H_x U^\dagger \in \{\pm H_y\}\}$~\cite{JW23}.
+\end{itemize}
+
+\paragraph{Notation \& Exact-Synthesis Determinant Convention.}
+Throughout, $t$ denotes the number of $T$ or $T^\dagger$ gates, $A^{\mathsf t}$ denotes matrix transpose, and all logarithms are base $2$ (except where natural logarithmic derivatives $f'(1)/f(1)$ are noted explicitly in Appendix~\ref{app:slocc}). All PTM-based lower bounds depend only on the channel $U(\cdot)U^\dagger$ and are insensitive to global phase. When asserting existence of an ancilla-free exact Clifford+$T$ implementation, we apply the Giles--Selinger exact-representative determinant criterion~\cite[Corollary~2]{GS13} to a matrix representative in $\Z[\zeta_8, 1/\sqrt{2}]^{2^n \times 2^n}$ (not to an arbitrary global-phase multiple): the allowed determinants are eighth roots of unity ($\zeta_8^k$) for $n = 1$, fourth roots ($i^k$) for $n = 2$, $\pm 1$ for $n = 3$, and $+1$ for all $n \ge 4$.
+
+\section{Pauli-Path Symplectic Geometry and the Lagrangian Boolean Degree Bound}
+\label{sec:lagrangian}
+
+\subsection{Pauli-Path Linear Model and Lagrangian Structure}
+
+Pulling all Clifford gates to the input side, any $t$-gate Clifford+$T$ unitary writes \emph{up to global phase} $e^{i\phi}$ as $U = e^{i\phi} W C_{\mathrm{in}}$ (for instance, $T = e^{i\pi/8} e^{-i\frac{\pi}{8} Z}$; global phases cancel identically in $R_U$), where $C_{\mathrm{in}}$ is an $n$-qubit Clifford unitary with symplectic action $C_{\mathrm{in}} H_x C_{\mathrm{in}}^\dagger = \sigma_{\mathrm{in}}(x) H_{S_{\mathrm{in}} x}$ ($S_{\mathrm{in}} \in \operatorname{Sp}(2n, \F_2)$, $\sigma_{\mathrm{in}}(x) \in \{\pm 1\}$) and
+\[
+W = \prod_{j=t}^{1} e^{-i \epsilon_j \frac{\pi}{8} H_{p_j}}
+\]
+is a Pauli $T$-rotation word with axis matrix $P = (p_1, \dots, p_t) \in \F_2^{2n \times t}$ and signs $\epsilon_j \in \{\pm 1\}$. Since $R_U = R_W R_{C_{\mathrm{in}}}$, we have $s(U) = s(W)$ and $f_U(x, y) = f_W(S_{\mathrm{in}} x, y)$.
+
+Define the strictly lower-triangular commutation matrix $L \in \F_2^{t \times t}$ by $L_{ji} := [p_i, p_j]\one_{i < j}$, so $L + L^{\mathsf t} = P^{\mathsf t} J P$. A Pauli path through $W$ with input $x \in V$ and branch-flip vector $b \in \F_2^t$ visits intermediate labels $x_j = x + \sum_{i \le j} b_i p_i$, with anticommutation indicators $D(x, b) := P^{\mathsf t} J x + L b \in \F_2^t$ and endpoint map $E(x, b) := (x, x + P b) \in V \oplus V$. Set the internal path freedom $K_0 := \ker P \cap \ker L$ and $k := \dim K_0$.
+
+\begin{lemma}[Lagrangian Structure \& $t = s \iff k = 0$]
+\label{lem:lagrangian}
+For the rotation word $W$ of $U = e^{i\phi} W C_{\mathrm{in}}$:
+\begin{enumerate}
+\item $\dim \coker D = k$, $\mathcal{L}_W := E(\ker D) \subset V \oplus V$ is a $2n$-dimensional Lagrangian subspace, and $\mathcal{L}_U := (S_{\mathrm{in}}^{-1} \oplus I_{2n})\mathcal{L}_W$ is a $2n$-dimensional Lagrangian subspace of $V \oplus V$.
+\item For this decomposition, $t = s(U) \iff k = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A vector $u \in \F_2^t$ lies in $\ker D^{\mathsf t}$ iff $P u = 0$ and $L^{\mathsf t} u = 0$; on $\ker P$, $L^{\mathsf t} u = (L + P^{\mathsf t} J P)u = L u$, so $\ker D^{\mathsf t} = K_0$, $\dim\coker D = k$, and $\dim\ker D = 2n + k$. Moreover $\ker(E|_{\ker D}) = \{0\} \times K_0$, giving $\dim\mathcal{L}_W = 2n$. For any $(x, b), (x', b') \in \ker D$,
+\begin{align*}
+\Omega(E(x, b), E(x', b'))
+&= [x, x'] + [x + Pb, x' + Pb']
+= [x, Pb'] + [Pb, x'] + [Pb, Pb'] \\
+&= b^{\mathsf t}(L^{\mathsf t} + L + P^{\mathsf t} J P)b' = 0,
+\end{align*}
+using $[x, p_j] = (Lb)_j$ and $[x', p_i] = (Lb')_i$. Thus $\mathcal{L}_W$ is Lagrangian, and since $S_{\mathrm{in}}^{-1} \oplus I_{2n}$ preserves $\Omega$, so is $\mathcal{L}_U$. If $k = 0$, $D$ is surjective, so $D(x, b) = \one$ has solutions with unique path per endpoint ($b$ uniquely determined from $(x, x + Pb)$ on a single coset), yielding an entry of $\rho^t R_W$ with valuation $0$, hence $s(U) = s(W) = t$. Conversely, $k > 0$ implies $t - s(U) \ge k \ge 1$ by Theorem~\ref{thm:lagrangian} below (applied at $q = 0$).
+\end{proof}
+
+\subsection{Phase-Sum Valuation Lemma in the Phaseless Weyl Basis}
+
+\begin{theorem}[Lagrangian Boolean Degree Bound]
+\label{thm:lagrangian}
+For any $t$-gate Clifford+$T$ decomposition $U = e^{i\phi} W C_{\mathrm{in}}$ with associated transformed Lagrangian $\mathcal{L}_U = (S_{\mathrm{in}}^{-1} \oplus I_{2n})\mathcal{L}_W$, internal freedom $k = \dim(\ker P \cap \ker L)$, and excess $d := t - s(U)$:
+\[
+\max_{z \in V \oplus V} \deg_{\F_2}\!\left(f_U|_{z + \mathcal{L}_U}\right) \le d - k.
+\]
+Consequently, if $\mathfrak{d}(f_U) > 0$, then $k \ge 1$ and
+\[
+\T(U) \ge s(U) + \mathfrak{d}(f_U) + 1.
+\]
+\end{theorem}
+
+\begin{proof}
+First prove the bound for the rotation word $W$ and $\mathcal{L}_W$. Fix a $q$-dimensional affine plane $\Pi \subset z' + \mathcal{L}_W$ and a commuting-step set $B \subseteq [t]$. Valid paths in $W$ ending in $\Pi$ with commuting set $B$ satisfy $E(x, b) \in \Pi$, $D(x, b) = \one + \one_B$, and $b_j = 0$ ($j \in B$). Prior to imposing $b_j = 0$, the affine preimage $E^{-1}(\Pi) \cap D^{-1}(\one + \one_B)$ (when nonempty) is an affine subspace of dimension $q + k$; imposing $\abs{B}$ linear constraints $b_j = 0$ ($j \in B$) leaves an affine space $\mathcal{A}_B \cong \F_2^h$ with $h \ge q + k - \abs{B}$ (or $\emptyset$, contributing $0$).
+
+In the \emph{phaseless Weyl basis} $W_x = X^a Z^b$, conjugating $W_{x_{j-1}}$ by $e^{-i\epsilon_j\frac{\pi}{8} H_{p_j}}$ on an anticommuting step yields $\frac{1}{\sqrt{2}}(W_{x_{j-1}} - i\epsilon_j H_{p_j} W_{x_{j-1}})$; hence a flip ($b_j = 1$) multiplies by the exact factor $-i\epsilon_j i^{w(p_j)} (-1)^{b_{p_j}\cdot a_{j-1}}$ with no mod-$4$ carries from basis products, whereas a commuting step ($j \in B$) multiplies by $1$ (contributing a factor $\rho$ to $\rho^t R^W_W$). Parametrizing $\mathcal{A}_B$ affinely by $z \in \F_2^h$, each bit $b_j(z) = b_{j,0} \oplus \bigoplus_{r \in S_j} z_r \in \{0, 1\}$ obeys the exact integer congruence modulo $4$:
+\[
+b_j(z) \equiv b_{j,0} + (1 - 2b_{j,0})\sum_{r \in S_j} z_r - 2\sum_{r < r' \in S_j} z_r z_{r'} \pmod 4,
+\]
+while all carry terms of degree $\ge 3$ are multiples of $4$ and vanish in $i^{(\cdot)}$. Likewise, the flip sign exponent $b_j(z)(b_{p_j} \cdot a_{j-1}(z))$ is at most quadratic over $\F_2$. Thus the contribution of all valid paths in $\mathcal{A}_B$ to $\sum_{(x, y) \in \Pi} (\rho^t R^W_W)_{y, x}$ equals $(\text{fixed unit}) \cdot \rho^{\abs{B}} \sum_{z \in \F_2^h} i^{c\cdot z} (-1)^{Q(z)}$, with $c \in \{0, 1\}^h$ and quadratic $Q : \F_2^h \to \F_2$.
+
+Set $S := \sum_{z \in \F_2^h} i^{c\cdot z} (-1)^{Q(z)} \in \Z[i]$. Substituting $z = w \oplus u$ and using $(w_r \oplus u_r) - w_r = u_r - 2w_r u_r$:
+\[
+\abs{S}^2 = \sum_{u \in \F_2^h} i^{c\cdot u}(-1)^{Q(u)+Q(0)} \sum_{w \in \F_2^h} (-1)^{B_Q(w, u) + (c \odot u)\cdot w} \in 2^h \Z[i],
+\]
+since the inner character sum over $\F_2^h$ lies in $\{0, 2^h\}$. Because complex conjugation preserves $v_\rho$ in $\Z[i]$, $v_\rho(S) = v_\rho(\abs{S}^2)/2 \ge h$. Denoting by $\operatorname{amp}(x, b)$ the scaled Weyl path amplitude contributing to $(\rho^t R^W_W)_{x + Pb, x}$ for $(x, b) \in \mathcal{A}_B$, adding the $\abs{B}$ commuting factors gives $v_\rho\bigl(\sum_{(x, b) \in \mathcal{A}_B} \operatorname{amp}(x, b)\bigr) \ge \abs{B} + h \ge q + k$ (and trivially if $\abs{B} > q + k$). Summing over all $B \subseteq [t]$ yields $v_\rho\bigl(\sum_{(x, y) \in \Pi} (\rho^t R^W_W)_{y, x}\bigr) \ge q + k$.
+
+Now divide by $\rho^d = \rho^{t - s}$. Whenever $q > d - k$, we obtain $\sum_{\Pi} \rho^s R^W_W \in \rho\,\Z[\zeta_8]$. In $\Z[\zeta_8]$, direct expansion gives $(1 - \zeta_8)^2 = \zeta_8(\rho - 2) = \zeta_8 \rho (1 - \rho)$, where both $\zeta_8$ and $1 - \rho$ are units, so $(\rho)\Z[\zeta_8] = (1 - \zeta_8)^2$; moreover $i - 1 = \rho \zeta_8^3 \in (\rho)\Z[\zeta_8]$, whence $i^m \equiv 1 \pmod{\rho}$ for all $m \in \Z$ and thus $\rho^s R^W_W \equiv \rho^s R_W \pmod{\rho\,\Z[\zeta_8]}$. Although the quotient $\Z[\zeta_8]/(\rho)$ has nilpotents (since $(1 - \zeta_8)^2 \in (\rho)$), every entry of $\rho^s R_W$ lies in $\Z[\rho]$, so the sum belongs to the contracted ideal
+\[
+(\rho)\Z[\zeta_8] \cap \Z[\rho] = \rho\,\Z[\rho]
+\]
+(if $x \in \Z[\rho]$ and $x = \rho y$ with $y \in \Z[\zeta_8]$, then $y = x/\rho \in \Q(\sqrt{2})$ is an algebraic integer, hence $y \in \mathcal{O}_{\Q(\sqrt{2})} = \Z[\rho]$). Projecting to the field $\Z[\rho]/(\rho) \cong \F_2$ yields $\sum_{\Pi} f_W = 0 \in \F_2$ for every $q$-dimensional affine plane $\Pi \subset z' + \mathcal{L}_W$ with $q > d - k$. By the finite-difference characterization of Boolean ANF degree, $\deg_{\F_2}(f_W|_{z' + \mathcal{L}_W}) \le d - k$ for all $z' \in V \oplus V$.
+
+Finally, transporting by the symplectic automorphism $(S_{\mathrm{in}}^{-1} \oplus I_{2n})$ maps $z' + \mathcal{L}_W$ bijectively onto $z + \mathcal{L}_U$ (with $z = (S_{\mathrm{in}}^{-1} \oplus I_{2n})z'$) and satisfies $f_U((S_{\mathrm{in}}^{-1} x, y)) = f_W(x, y)$, preserving Boolean degree identically and proving $\max_z \deg_{\F_2}(f_U|_{z + \mathcal{L}_U}) \le d - k$. Taking $q = 0$ shows $d \ge k$, completing Lemma~\ref{lem:lagrangian}(2). If $\mathfrak{d}(f_U) > 0$, then $d \ge \mathfrak{d}(f_U) + k \ge 1$, so $t > s(U)$, whence $k \ge 1$ by Lemma~\ref{lem:lagrangian}(2) and therefore $t \ge s(U) + \mathfrak{d}(f_U) + 1$.
+\end{proof}
+
+\begin{remark}[Failure of the Unreduced Hermitian Plane-Sum Estimate]
+The unreduced plane sum cannot be swapped to the Hermitian basis $H_x$ prior to mod-$\rho$ reduction: on $n = 2$ with single axis $p = 3$ (encoding $a + 4b$) and $3$-dimensional plane $68 + \langle 34, 204, 3\rangle$, the scaled Hermitian sum equals $6$ with $v_\rho(6) = 2 < 3 = q + k$, whereas the Weyl sum is $4 - 4i$ with $v_\rho(4 - 4i) = 5 \ge 3$ (\texttt{verify\_lagrangian\_degree.py}).
+\end{remark}
+
+\section{Coisotropic Symplectic Reduction, Borrowed-Ancilla Invariance, and Multi-Block Baseline Separation}
+\label{sec:coisotropic}
+
+\subsection{Exact Coisotropic Lift and Borrowed-Ancilla Invariance}
+
+\begin{proposition}[Denominator Additivity, Coisotropic Symplectic Reduction, and Exact Codimension Identity]
+\label{prop:coisotropic}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Denominator Additivity \& Top-Layer Multiplicativity)} For any Clifford+$T$ unitaries $U, V$,
+\[
+s(U \otimes V) = s(U) + s(V), \qquad f_{U \otimes V}((x_1, x_2), (y_1, y_2)) = f_U(x_1, y_1)\, f_V(x_2, y_2).
+\]
+\item \emph{(Coisotropic Symplectic Reduction)} Suppose $\supp(f_U) \subseteq z_0 + \widetilde{C}$ for a coisotropic subspace $\widetilde{C} \subset W = \F_2^{2D}$ with isotropic radical $B = \widetilde{C}^\perp \subseteq \widetilde{C}$ and quotient projection $\pi : \widetilde{C} \to \widetilde{C}/B$, such that $f_U(z_0 + w) = F(\pi(w))$ for all $w \in \widetilde{C}$. Then for every Lagrangian $\mathcal{L} \subset W$, $K := \pi(\mathcal{L} \cap \widetilde{C})$ is Lagrangian in $\widetilde{C}/B$; for every coset $z + \mathcal{L}$ meeting $z_0 + \widetilde{C}$ at $z = z_0 + c$ ($c \in \widetilde{C}$),
+\[
+\deg_{\F_2}\!\left(f_U|_{z + \mathcal{L}}\right) = \codim_{\mathcal{L}}(\mathcal{L} \cap \widetilde{C}) + \deg_{\F_2}\!\left(F|_{\pi(c) + K}\right)
+\]
+(including vanishing restrictions via $\deg 0 = -\infty$), while on any coset $z + \mathcal{L}$ disjoint from $z_0 + \widetilde{C}$, the restriction $f_U|_{z + \mathcal{L}}$ is identically zero and has degree $-\infty$. Consequently $\mathfrak{d}(f_U) = \mathfrak{d}(F)$.
+\item \emph{(Corollaries)} Tensoring $U$ with any gate $V$ whose \emph{entire} top-layer support equals a single affine Lagrangian coset ($\supp(f_V) = z_V + \mathcal{L}_V$, i.e., $f_V = \one_{z_V + \mathcal{L}_V}$) satisfies $\mathfrak{d}(f_{U \otimes V}) = \mathfrak{d}(f_U)$ and $s(U \otimes V) = s(U) + s(V)$. In particular, tensoring with $a$ \emph{borrowed ancillas} ($V = I_{2^a}$, where $s(I_{2^a}) = 0$ and $\supp(f_I) = \Delta_a$) leaves \emph{both} $s$ and $\mathfrak{d}$ invariant, so Theorem~\ref{thm:lagrangian} upgrades immediately to
+\[
+\T_{\mathrm{borrowed}}(U) \ge s(U) + \mathfrak{d}(f_U) + 1 \qquad (\text{whenever } \mathfrak{d}(f_U) > 0),
+\]
+whereas tensoring with $V = (HT)^h$ shifts $s$ by $+h$ while leaving $\mathfrak{d}$ invariant.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Since $R_{U \otimes V} = R_U \otimes R_V$ and $\rho$ is prime in the UFD $\Z[\rho]$, $\min v_\rho$ is additive under entrywise products, giving $s(U \otimes V) = s(U) + s(V)$ and multiplicative top layers mod $\rho$. (2) From $(\mathcal{L} + \widetilde{C})^\perp = \mathcal{L} \cap B$, we get $\dim(\mathcal{L} \cap \widetilde{C}) = D - \dim B + \dim(\mathcal{L} \cap B)$, so $\dim K = D - \dim B = \frac{1}{2}\dim(\widetilde{C}/B)$ and $K$ is isotropic, hence Lagrangian. Decomposing $\mathcal{L} = (\mathcal{L} \cap \widetilde{C}) \oplus D'$ with coordinates $y_1, \dots, y_q$ on $D'$ ($q = \codim_{\mathcal{L}}(\mathcal{L} \cap \widetilde{C})$) gives $f_U(z + x + y) = \bigl(\prod_{i=1}^q (1 + y_i)\bigr) F(\pi(c) + \pi(x))$ on $x \in \mathcal{L} \cap \widetilde{C}$. Because $\pi|_{\mathcal{L} \cap \widetilde{C}}$ has a linear right inverse into $\mathcal{L} \cap \widetilde{C}$, variable separation yields the exact degree sum. Choosing $\mathcal{L} = \pi^{-1}(K)$ achieves $\codim = 0$, proving $\mathfrak{d}(f_U) = \mathfrak{d}(F)$. (3) Apply~(1)--(2) with $\widetilde{C} = W_{\mathrm{data}} \oplus \mathcal{L}_V$ and $B = \{0\} \oplus \mathcal{L}_V$.
+\end{proof}
+
+\paragraph{Model Distinction.}
+Borrowed ancillas require the full unitary to act as $U \otimes I_{2^a}$ up to global phase (ancillas may be arbitrarily entangled with an outside system); clean-ancilla circuits $V(\ket{\psi}\ket{0}^{\otimes a}) = (U\ket{\psi})\ket{0}^{\otimes a}$ leave the orthogonal block unconstrained and are not covered by $U \otimes I_{2^a}$. Unrestricted Clifford+$T$ synthesis subsumes Hadamard-free circuits, whereas specialized Hadamard-free clean-ancilla bounds (e.g., the $6m + 1$ isotropy floor of Mazumder~\cite{Maz26}) exploit the absence of internal Hadamards and do not apply to arbitrary interleaved Cliffords.
+
+\subsection{Multi-Block \texorpdfstring{$C^{r_i - 1}Z$}{C\^{}(r\_i-1)Z} Lagrangian Degree and Linear Baseline Separation}
+
+\begin{theorem}[Multi-Block $C^{r_i - 1}Z$ Lagrangian Degree \& Baseline Separation]
+\label{thm:multiblock}
+For $r \ge 3$, $C^{r-1}Z = \diag((-1)^{x_1 \cdots x_r})$ has $s = 2(r - 2)$, $\nu_{\mathrm{stab}} = r$, and reduced top layer $F^{(r)}(a, c) = \one_{a \ne 0} + a \cdot c \pmod 2$ on $\F_2^{2r}$ (after reducing $\{a = a'\}$ by $c = b + b'$). For any $m \ge 1$ blocks with $r_1, \dots, r_m \ge 3$ and $F_m = \prod_{i=1}^m F^{(r_i)}(a_i, c_i)$,
+\[
+\mathfrak{d}(F_m) = m.
+\]
+Consequently, for any borrowed-ancilla Clifford+$T$ implementation (and ancilla-free whenever the Giles--Selinger determinant condition holds):
+\begin{enumerate}
+\item For $U_{m, 2m} = \CCZ^{\otimes m} \otimes (HT)^{2m}$ (ancilla-free for every $m \ge 1$, with $\det(U_{m, 2m}) = (\det \CCZ^{\otimes m})^2 \allowbreak (\det(HT)^{2m})^{2^{3m}} = +1$ on $3m + 1 \ge 4$ qubits): $(s, \nu_{\mathrm{stab}}, \mathfrak{d}) = (4m, 3m + 2, m)$, giving
+\[
+\T_{\mathrm{borrowed}}\!\left(\CCZ^{\otimes m} \otimes (HT)^{2m}\right) \ge 5m + 1,
+\]
+linearly surpassing $\sde$ ($4m$), unitary stabilizer nullity ($3m + 2$~\cite{JW23}), the $T$-normalized Choi dyadic monotone ($4m$, corresponding to unnormalized dyadic monotone $s/2 = 2m$ in Beverland et al.~\cite[Appendix~A.10.1]{BCG20}), and the normalized channel-robustness / magic-capacity baseline ($\le 4m + O(1)$: each $\CCZ$ admits a $4$-$T$ adaptive stabilizer gadget via Jones~\cite{Jon13}, replacing each $\ket{T}$ by its optimal stabilizer quasi-probability decomposition of robustness $\mathcal{R}(\ket{T}) = \sqrt{2}$ gives $\mathcal{R}_*(\CCZ) \le (\sqrt{2})^4 = 4$, while every single-qubit unitary channel lies in the real affine hull of the $24$ single-qubit Clifford channels with uniformly bounded $\ell_1$-norm $C_1$ since signed rotation permutations span $\R^{3 \times 3}$ around the zero average; submultiplicativity of channel robustness / magic capacity under tensor products in Seddon--Campbell~\cite{SC19} therefore bounds the $T$-normalized logarithm $\log_2 \mathcal{R}_*(U_{m, 2m}) / \log_2 \sqrt{2}$ by $4m + 2\log_2 C_1 = 4m + O(1)$).
+\item For pure multi-body blocks $(C^{r-1}Z)^{\otimes m}$ ($r \ge 4$, ancilla-free for \emph{every $m \ge 2$} since the determinant of $(C^{r-1}Z)^{\otimes m}$ is $(-1)^{m \cdot 2^{(m-1)r}} = +1$, and requiring $1$ borrowed ancilla only when $m = 1$, because $\det(C^{r-1}Z) = -1$ at width $r \ge 4$ and no global phase removes it: if $U$ and $zU$ are both $\Z[\zeta_8, 1/\sqrt{2}]$-valued unitaries, then $zI = (zU)U^\dagger$ is ring-valued so $z \in \Q(\zeta_8)$, whereas correcting determinant $-1$ at width $r \ge 4$ requires $z^{2^r} = -1$, hence a primitive $2^{r+1}$-st root of unity, impossible in $\Q(\zeta_8)$, while tensoring with one identity qubit squares the determinant to $+1$):
+\[
+\T_{\mathrm{borrowed}}\!\left((C^{r-1}Z)^{\otimes m}\right) \ge (2r - 3)m + 1,
+\]
+linearly surpassing $\sde$ ($(2r - 4)m$), nullity ($rm$), and the $T$-normalized Choi dyadic monotone ($(2r - 4)m$) by $\Omega(m)$ without appending $(HT)^h$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Single-block Walsh derivation for $C^{r-1}Z$ ($r \ge 3$).} Write $D = \diag((-1)^{g(x)})$ with $g(x) = \prod_{q=1}^r x_q$. Conjugation yields $D W_{(a, b)} D^\dagger = W_{(a, b)}\diag((-1)^{g(x) + g(x \oplus a)})$, so $R^W_{(a', b'), (a, b)} = 0$ for $a' \ne a$. For $a = 0$, $R^W_{(0, b'), (0, b)} = \delta_{b, b'}$. For $a \ne 0$, $g(x) \oplus g(x \oplus a) = 1$ iff $x \in \{\one, \one \oplus a\}$ (exactly two points), whence setting $c := b \oplus b'$,
+\begin{align*}
+R^W_{(a, b'), (a, b)}
+&= 2^{-r}\sum_{x \in \F_2^r} (-1)^{g(x) + g(x \oplus a) + c\cdot x}
+= \delta_{c, 0} - 2^{1-r}\bigl((-1)^{\one\cdot c} + (-1)^{(\one\oplus a)\cdot c}\bigr) \\
+&= \delta_{c, 0} - 2^{2-r}(-1)^{\one\cdot c}\,\one_{a\cdot c = 0}.
+\end{align*}
+Multiplying by $i^{w(a, b') - w(a, b)}$ leaves all nonzero entries real (since $w(a, b') - w(a, b) \equiv a \cdot c \equiv 0 \pmod 2$). For $r \ge 3$, $2^{2-r} = \rho^{-2(r-2)}$, so $s = 2(r - 2)$, the preserved Paulis are precisely $a = 0$ ($\nu_{\mathrm{stab}} = 2r - r = r$), and $\rho^s R \bmod \rho = \one_{a = a'}\one_{a \ne 0}\one_{a\cdot(b + b') = 0}$. Reducing $\{a = a'\}$ by its radical $\{a = a' = 0, b = b'\}$ leaves $F^{(r)}(a, c) = \one_{a \ne 0}(1 + a \cdot c) = \one_{a \ne 0} + a \cdot c \pmod 2$.
+
+\smallskip
+\noindent\emph{All-$h$ derivation for $W = HT$.} In basis $(I, X, Z, Y)$, $W I W^\dagger = I$, $W Z W^\dagger = X$, $W X W^\dagger = \frac{1}{\sqrt{2}}(Z - Y)$, and $W Y W^\dagger = \frac{1}{\sqrt{2}}(-Y - Z)$, so
+\[
+R_W = \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & \rho^{-1} & 0 & -\rho^{-1} \\ 0 & -\rho^{-1} & 0 & -\rho^{-1} \end{pmatrix}, \qquad
+M_W = (\rho R_W)\bmod\rho = \begin{pmatrix} 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 0 & 1 & 0 & 1 \\ 0 & 1 & 0 & 1 \end{pmatrix} = \one_{\{Z, Y\}}(y)\,\one_{\{X, Y\}}(x).
+\]
+Because $\{X, Y\} \cap \{Z, Y\} = \{Y\}$ has odd size $1$, $M_W^2 = M_W$ is an exact $\F_2$-idempotent. By induction, $(\rho^h R_W^h) \bmod \rho = M_W^h = M_W \ne 0$ for \emph{every} $h \ge 1$, proving $s(W^h) = h$ and showing $\supp(f_{W^h})$ is the exact single affine Lagrangian coset $(X, Z) + \operatorname{span}\{(Z, 0), (0, X)\}$. Moreover, for every $h \ge 2$, columns $X, Y$ have denominator $\rho^h \ge 2 > 1$ and column $Z$ satisfies $W^h Z (W^h)^\dagger = W^{h-1} X (W^{h-1})^\dagger$ with denominator $\rho^{h-1} \ge \rho > 1$, so only $I$ is preserved and $\nu_{\mathrm{stab}}(W^h) = 2$ for all $h \ge 2$. Additivity of $s$ (Proposition~\ref{prop:coisotropic}) and $\nu_{\mathrm{stab}}$ yields $(s, \nu_{\mathrm{stab}}) = (4m, 3m + 2)$ on $U_{m, 2m}$.
+
+\smallskip
+\noindent\emph{Proof of $\mathfrak{d}(F_m) = m$ (Independent Transversal, Dual-Symplectic $2$-Cycle Pairing, \& Explicit Ambient-Shift Expansion).} For any Lagrangian $K \subset \bigoplus_{i=1}^m \F_2^{2r_i}$ and block subset $I \subseteq [m]$, the kernel of the coordinate projection onto $I$ lies isotropically inside $I^c$, so the joint rank of coordinate functionals on $I$ satisfies $\rank_K(I) \ge \sum_{i \in I} r_i \ge \abs{I}$. To select linearly independent coordinate functionals $\ell_1, \dots, \ell_m \in K^*$ (one per block), induct on $m$ (trivial for $m = 1$): if some nonempty proper subset $I \subsetneq [m]$ is tight ($\rank_K(I) = \abs{I}$), apply induction inside $I$ and then quotient $K^*$ by $\operatorname{span}(I)$ (where every $J \subseteq I^c$ satisfies $\rank_{K^*/\operatorname{span}(I)}(J) = \rank_K(I \cup J) - \abs{I} \ge \abs{J}$) and apply induction to $I^c$; otherwise every nonempty proper subset has slack $\ge 1$, so picking any nonzero coordinate functional $\ell_1$ from block $1$ and quotienting by $\ell_1$ drops each remaining subset's rank by at most $1$, preserving the rank condition on $\{2, \dots, m\}$.
+
+Among all such independent transversals, maximize the number of $a$-blocks $A \subseteq [m]$ (where $\ell_j = a_{j, s_j}$) over $c$-blocks $C = [m] \setminus A$ (where $\ell_i = c_{i, s_i}$). For every $i \in C$ and every $s \in [r_i]$, if $a_{i, s}|_K \notin \operatorname{span}\{\ell_j : j \ne i\}$ then replacing $\ell_i$ by $a_{i, s}$ preserves independence and increases $\abs{A}$ by $1$, contradiction. Hence $a_{i, s} = \sum_{j \ne i} A_{is, j}\ell_j$ on $K$, so $\alpha_{is} := a_{i, s} + \sum_{j \ne i} A_{is, j}\ell_j \in K^\circ$. Since $K$ is Lagrangian, $K^\circ$ is isotropic under the dual symplectic form $\Omega^*$; since coordinate functionals in distinct blocks pair trivially, pairing $\alpha_{is}$ and $\alpha_{jt}$ for distinct $i, j \in C$ yields $[s = s_i] A_{jt, i} = [t = s_j] A_{is, j}$. Taking $t = s_j$ forces $A_{is, j} = 0$ for all $s \ne s_i$, and for $s = s_i, t = s_j$ gives $A_{is_i, j} = A_{js_j, i}$ (symmetric $2$-cycle): if $A_{is_i, j} = 1$, simultaneously replacing $(\ell_i, \ell_j)$ by $(a_{is_i}, a_{js_j})$ replaces the $2 \times 2$ block by $\left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$ (invertible), increasing $\abs{A}$ by $2$, contradiction. Therefore at the maximum, every $a$-coordinate of every $c$-block depends \emph{solely on $\{\ell_j : j \in A\}$}.
+
+Now choose an $m$-dimensional subspace $S \subset K$ on which $t_k := \ell_k|_S$ ($k = 1, \dots, m$) form a basis of $S^*$, and let $e_1, \dots, e_m \in \bigoplus_{k=1}^m \F_2^{2r_k}$ be the \emph{ambient} basis vectors flipping solely the conjugate coordinate of $\ell_k$ in block $k$ (i.e., $c_{j, s_j}$ for $j \in A$, and $a_{i, s_i}$ for $i \in C$). Form the product of blockwise ambient differences on $v \in S$:
+\[
+G(v) := \prod_{k=1}^m \bigl(F^{(r_k)}(v_k) + F^{(r_k)}(v_k + e_k)\bigr) = \sum_{I \subseteq [m]} F_m\!\left(v + z_I\right) \pmod 2, \qquad z_I := \sum_{k \in I} e_k.
+\]
+Evaluating each factor on $v = (t_1, \dots, t_m) \in S$: for $j \in A$, $F^{(r_j)}(v_j) + F^{(r_j)}(v_j + e_j) = a_{j, s_j} = t_j$; for $i \in C$, denoting $u_{s_i}$ the $s_i$-th unit vector,
+\begin{align*}
+F^{(r_i)}(a_i, c_i) + F^{(r_i)}(a_i + u_{s_i}, c_i)
+&= \one_{a_i \ne 0} + \one_{a_i + u_{s_i} \ne 0} + a_i \cdot c_i + (a_i + u_{s_i}) \cdot c_i \\
+&= c_{i, s_i} + \one_{a_i \in \{0, u_{s_i}\}} = t_i + \phi_i(t_A),
+\end{align*}
+where $\phi_i(t_A) := \one_{a_i(t_A) \in \{0, u_{s_i}\}}$ depends \emph{solely on $t_A = (t_j)_{j \in A}$}. Thus
+\[
+G(t_1, \dots, t_m) = \left(\prod_{j \in A} t_j\right) \cdot \prod_{i \in C} \bigl(t_i + \phi_i(t_A)\bigr)
+\]
+equals $1$ at the \emph{unique} point $t_j = 1$ ($j \in A$), $t_i = 1 + \phi_i(\one_A)$ ($i \in C$) of $S \cong \F_2^m$. Summing over all $v \in S$ yields
+\[
+1 = \sum_{v \in S} G(v) = \sum_{I \subseteq [m]} \left(\sum_{v \in S} F_m(z_I + v)\right) \pmod 2,
+\]
+so at least one ambient shift $z_I$ satisfies $\sum_{v \in S} F_m(z_I + v) = 1 \in \F_2$, forcing $\deg_{\F_2}(F_m|_{z_I + K}) \ge \deg_{\F_2}(F_m|_{z_I + S}) = m$. Choosing $K = \{a_i = 0\}$ gives the matching upper bound $m$. Proposition~\ref{prop:coisotropic} and Theorem~\ref{thm:lagrangian} then establish~(1) and~(2).
+\end{proof}
+
+\section{Rigidity of Shortest \texorpdfstring{$3$-Qubit $\CCZ$}{3-Qubit CCZ} Decompositions and Universal \texorpdfstring{Degree-$3$}{Degree-3} Short-Word Exclusion}
+\label{sec:cubic}
+
+\subsection{Rigidity of \texorpdfstring{$3$-Qubit $\CCZ$}{3-Qubit CCZ}}
+
+\begin{proposition}[Rigidity of $3$-Qubit $\CCZ$---Uniqueness \& Shortest-Word Classification]
+\label{prop:ccz-rigidity}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Uniqueness up to Right Clifford Multiplication on $n = 3$)} Any $3$-qubit Clifford+$T$ unitary $U$ with $s(U) = 2$ and $f_U = f_{\CCZ}$ is equivalent to $\CCZ$ under right multiplication by a Clifford (i.e., lies in the left coset $\CCZ\cdot\mathcal{C}_3$).
+\item \emph{(Exhaustive Shortest-Word Classification; \texttt{verify\_\allowbreak lagrangian\_\allowbreak degree.py})} Matching the known minimal $T$-count $7$ of Gosset--Kliuchnikov--Mosca--Russo~\cite{GKMR14}, exact branch-and-bound enumeration through depth $7$ (surviving states per depth: $1$, $63$, $3906$, $27132$, $22008$, $7602$, $5040$, $5040$) proves that \emph{all $5{,}040$ shortest ($7$-gate) ordered unsigned Pauli-axis words in normal form} (absorbing Clifford and sign conventions; $30$ orbits under the $10{,}752$-element Siegel parabolic subgroup of $\operatorname{Sp}(6, \F_2)$ stabilizing the diagonal $Z$-Lagrangian $\{a = 0\}$, of order $\abs{\mathrm{GL}_3(\F_2)} \cdot 2^6 =\allowbreak 168 \cdot 64 = 10{,}752$) satisfy $(t, k, \rank P) = (7, 4, 3)$ with all $7$ rotation axes mutually commuting.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof of (1)]
+Writing $2 R_{y, x} = A_{y, x} + B_{y, x}\rho$ ($A_{y, x}, B_{y, x} \in \Z$), averaging the column norm squared $\sum_y R_{y, x}^2 = 1$ over both real embeddings of $\Q(\sqrt{2})$ gives $\sum_y (A_{y, x}^2 + 2 B_{y, x}^2) = 4$. For every $a \ne 0$, $f_{\CCZ}$ has $4$ odd entries ($A_{y, x}^2 \ge 1$), exhausting the entire budget $4$ and forcing $A_{y, x} = \pm 1, B_{y, x} = 0$ on those $4$ entries and $0$ elsewhere. Hence every $a \ne 0$ coset $(a, *)$ is preserved, and by orthogonality so is the $a = 0$ diagonal algebra $\operatorname{span}\{Z^b\}$. Thus $U$ permutes computational basis rays (up to phases); preserving every $a \ne 0$ shift forces the permutation to be a translation $X^c$. After stripping $X^c$, every $U X^a U^\dagger$ is supported on $(a, b)$ with $a \cdot b = 0$ (hence $i^{w(a, b)} = \pm 1$ is real), so $U$ is up to global phase a real diagonal Boolean phase $\diag((-1)^{g(x)})$ with $s = 2 > 0$, forcing $g(x) = x_1 x_2 x_3 + (\deg \le 2)$ and $U \in \CCZ\cdot\mathcal{C}_3$.
+\end{proof}
+
+\subsection{Universal Exact \texorpdfstring{Degree-$3$}{Degree-3} Phase Short-Word Exclusion}
+
+\begin{theorem}[Universal Degree-$3$ Phase Short-Word Exclusion]
+\label{thm:cubic}
+Let $U = \diag((-1)^{g(x)})$ be any $n$-qubit Boolean phase unitary whose algebraic normal form has \emph{exact degree $\deg_{\F_2}(g) = 3$} (allowing arbitrary quadratic/linear terms and arbitrary borrowed ancillas $U \otimes I_{2^a}$), with active stabilizer nullity $d := \nu_{\mathrm{stab}}(U) \ge 3$. Then
+\[
+\T_{\mathrm{borrowed}}(U) \ge \nu_{\mathrm{stab}}(U) + 3.
+\]
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+\item \emph{(Two-stage radical reduction \& column flatness)} Strip all initial quadratic and linear terms of $g$ (and any constant term up to global phase) by a diagonal Clifford $D_{\le 2}$, leaving a homogeneous cubic Boolean polynomial $g_3 \ne 0$ of exact degree $3$. Defining the $\F_2$ finite-difference operator $D_u f(x) := f(x + u) + f(x) \pmod 2$, let $B_a(u, v) := D_a D_u D_v g_3$ be its symmetric trilinear polarization, $h_a := \rank_{\F_2}(B_a)$, and $R_0 := \{a \in \F_2^n : h_a = 0\}$ its linear radical; set $d := n - \dim R_0$ (identified with $\nu_{\mathrm{stab}}(U)$ below). Choose an invertible binary matrix $A \in \mathrm{GL}_n(\F_2)$ mapping the standard inactive subspace $R_0' := \{0\}^d \times \F_2^{n-d}$ onto $R_0$, and apply the corresponding CNOT Clifford implementing the substitution $g_3'(x') := g_3(A x')$. Because $(x'_i)^2 = x'_i$ in Boolean ANF, this substitution can introduce new degree-$\le 2$ terms involving the aligned radical coordinates $R_0'$ (for example, $x_1(x_2 x_3 + x_2 x_4 + x_3 x_4) \mapsto a b c + a d$ under $x_1 = a, x_2 = b + d, x_3 = c + d, x_4 = d$), while leaving the trilinear polarization radical aligned with $R_0'$ (so no cubic monomial involves the last $n - d$ coordinates). Now apply a \emph{second diagonal Clifford $D'_{\le 2}$} to remove all newly generated linear and quadratic terms. The resulting pure homogeneous degree-$3$ polynomial $\tilde{g}_3$ depends \emph{solely} on the first $d$ active coordinates $\F_2^d$, while the remaining $n - d + a$ qubits act strictly as identity. Both Clifford reductions preserve $\T_{\mathrm{borrowed}}$ and $\nu_{\mathrm{stab}}$; since $\tilde{g}_3 \ne 0$ has degree $3$, $d \ge 3$. On the reduced active space $\F_2^d$, let $\tilde{B}_a(u, v) := D_a D_u D_v \tilde{g}_3$ and $\tilde{h}_a := \rank_{\F_2}(\tilde{B}_a)$; for each active shift $a \in \F_2^d$, $Q := D_a \tilde{g}_3$ is quadratic with alternating form $\tilde{B}_a$ and radical $R_a := \ker(\tilde{B}_a)$. Squaring the normalized Walsh sum reduces its difference-variable sum to the radical ($\abs{\widehat{Q}(\xi)}^2 = 2^{-d}\sum_{z \in R_a} (-1)^{Q(z) + Q(0) + \xi \cdot z}$), so the Walsh support is an affine coset of $R_a^\perp$ of size $2^{\tilde{h}_a}$, giving $2^{\tilde{h}_a}$ nonzero PTM entries of equal magnitude $2^{-\tilde{h}_a/2}$ per column $(a, b)$ (rational and flat). Since the active radical is trivial ($\tilde{h}_a = 0 \iff a = 0$ on $\F_2^d$), the preserved Paulis of the reduced $n$-qubit gate are precisely $R_0' \times \F_2^n$ (proving $\nu_{\mathrm{stab}}(U) = 2n - (2n - d) = d$), while $\tilde{B}_a a = 0$ forces $\tilde{h}_a \le d - 1$ for all $a \in \F_2^d$, whence $s(U) = \max_{a \in \F_2^d} \tilde{h}_a \le d - 1 < d$.
+\item \emph{(Rank bracket)} Suppose for contradiction there exists a shortest borrowed-ancilla decomposition $U \otimes I_{2^a} = e^{i\phi} W C_{\mathrm{in}}$ with $t \le d + 2$ gates and axis matrix $P \in \F_2^{2(n+a) \times t}$ of rank $r := \rank(P)$, spanning $S := \operatorname{span}(P)$. Every $y \in S^\perp$ commutes with every axis of $W$, so $W H_y W^\dagger = H_y$, implying that $S^\perp$ lies inside the output Pauli-preserving subspace $Z_{\mathrm{active}}^\perp$ of $U \otimes I_{2^a}$. Taking symplectic orthogonal complements yields $Z_{\mathrm{active}} \subseteq S$, hence $r \ge d$. Since $t \ge r \ge d > s$, Lemma~\ref{lem:lagrangian}(2) forces $k = \dim(\ker P \cap \ker L) \ge 1$, so $\dim\ker P \ge 1$ and $r \le t - 1 \le d + 1$.
+\item \emph{(Commuting axes---including $r = d$, where $S = Z_{\mathrm{active}}$ is isotropic)} Suppose $L = 0$, so $S$ is isotropic. Since $Z_{\mathrm{active}} \subseteq S \subseteq Z_{\mathrm{active}}^\perp$, every axis has vanishing active $X$-component ($S \subseteq Z_{\mathrm{active}} \oplus V_{\mathrm{inactive}}$), and the projection of $S$ onto $V_{\mathrm{inactive}}$ is isotropic. Applying an inactive-only Clifford $C_{\mathrm{inact}}$ (which commutes with $U \otimes I_{2^a}$ after the two-stage reduction of Step~1) maps all axes simultaneously into $Z_{\mathrm{total}} = Z_{\mathrm{active}} \oplus Z_{\mathrm{inactive}}$.
+\item \emph{(Mod-$8$ self-orthogonality)} With all axes diagonal ($H_{p_j} = Z^{z_j}$, columns $z_j$ forming $Z_P \in \F_2^{(n+a) \times t}$ of rank $r$), $W$ is diagonal, hence $C_{\mathrm{in}} = e^{-i\phi} W^\dagger (U \otimes I_{2^a})$ is also a diagonal Clifford. Up to global phase, $W$ applies phase $\exp\bigl(i\frac{\pi}{4}\sum_{j=1}^t \epsilon_j (z_j \cdot x \bmod 2)\bigr)$. Using the exact integer polynomial identity
+\begin{align*}
+z_j \cdot x \bmod 2
+&= \frac{1 - \prod_{u: (z_j)_u = 1}(1 - 2x_u)}{2} \\
+&= \sum_u (z_j)_u x_u - 2\sum_{u < v} (z_j)_u (z_j)_v x_u x_v + 4\sum_{u < v < w} (z_j)_u (z_j)_v (z_j)_w x_u x_v x_w - \cdots
+\end{align*}
+and comparing total phase exponents in units of $\pi/4$ modulo $8$ against $4 \tilde{g}_3(x)$ plus diagonal Clifford phases ($2 \cdot \text{linear} + 4 \cdot \text{quadratic}$): the linear coefficients must vanish mod $2$ and the quadratic coefficients must vanish mod $4$. Since $\epsilon_j \equiv 1 \pmod 2$, this gives $\sum_{j=1}^t (z_j)_u \equiv 0 \pmod 2$ for every $u$ and $\sum_{j=1}^t (z_j)_u (z_j)_v \equiv 0 \pmod 2$ for every $u < v$. Thus the $r$-dimensional row space of $Z_P$ is totally isotropic in $\F_2^t$, forcing $r \le t - r$, i.e., $t \ge 2r \ge 2d \ge d + 3 > d + 2$ (as $d \ge 3$), contradiction.
+\item \emph{(Noncommuting axes)} If $L \ne 0$, Step~3 excludes $r = d$, so $d + 1 \le r \le t - 1 \le d + 1$, pinning $r = d + 1 = t - 1$ and $t = d + 2 \ge 5$. Hence $\dim \ker P = 1$, say $\ker P = \{0, u\}$ with $u \ne 0$; since $k \ge 1$, $u \in \ker L$, and $L^{\mathsf t} u = (L + P^{\mathsf t} J P)u = 0$.
+\item \emph{(Irrationality forces $u = \one$)} Write $\widetilde{V} := \F_2^{2(n+a)}$ for the enlarged Pauli phase space. Stripping $C_{\mathrm{in}}$ preserves rationality and column flatness of $R_W$. Fix any input $x \in \widetilde{V}$; the only candidate paths contributing to diagonal entry $(R_W)_{x, x}$ are $b \in \{0, u\}$. The zero-flip path $b = 0$ is always valid with anticommutation weight $w_0(x) = \sum_{j=1}^t [x, p_j] \equiv [x, P\one] \pmod 2$. If $P\one \ne 0$, then on the entire affine hyperplane $H_1 := \{x \in \widetilde{V} : [x, P\one] = 1\}$, $w_0(x)$ is odd, so $b = 0$ contributes $2^{-w_0(x)/2} = 2^{-(w_0(x)+1)/2}\sqrt{2}$, a nonzero rational multiple of $\sqrt{2}$, to the rational entry $(R_W)_{x, x}$. Hence $b = u$ must be valid on all of $H_1$, requiring $D_i(x, u) = [x, p_i] + (Lu)_i = [x, p_i] = 1$ for every $i \in \supp(u)$ and every $x \in H_1$, which forces $p_i = P\one$ for all $i \in \supp(u)$. Since $\dim\ker P = 1$ and $Pu = 0$, we must have $\abs{\supp(u)} = 2$, say $u = e_a + e_b$ ($a < b$) with $p_a = p_b$. Then $Lu = 0$ forces $[p_a, p_c] = L_{ca} = (Lu)_c = 0$ for all $a < c < b$, so the two identical $T$-rotations slide together and merge into a Clifford, contradicting minimality of $t$. Therefore $P\one = 0$, forcing $u = \one$ and $L\one = L^{\mathsf t}\one = 0$.
+\item \emph{(Even-weight image \& flatness force $L = 0$)} Because $\ker P = \{0, \one\}$, the image of $P^{\mathsf t} J$ on $\widetilde{V}$ is the entire even-weight subspace $(\ker P)^\perp = \{v \in \F_2^t : \abs{v} \equiv 0 \pmod 2\}$. Since $L \ne 0$, pick $i \in [t]$ with $L e_i \ne 0$; from $L^{\mathsf t}\one = 0$, $w := \abs{L e_i} \ge 2$ is even (and $i \notin \supp(L e_i)$). Choose $j \in \supp(L e_i)$ if $w \ge 4$, or $j \notin \supp(L e_i) \cup \{i\}$ if $w = 2$ (possible since $t \ge 5$). Pick $x \in \widetilde{V}$ with $P^{\mathsf t} J x = v := e_i + e_j$.
+\begin{itemize}
+\item Path $b = 0$ is valid with anticommutation weight $\abs{v} = 2$; its unique sibling $b' = \one$ requires $v_r = 1$ at all $r \in [t]$ (since $L\one = 0$), which fails because $2 < t$. Thus $\abs{(R_W)_{x, x}} = \rho^{-2}$.
+\item Path $b = e_i$ is valid because $D_i(x, e_i) = v_i = 1$, with anticommutation vector $v + L e_i$ of weight $w' = w \ge 4$ (when $w \ge 4$) or $w' = 4$ (when $w = 2$); in both cases $2 < w' \le t - 1 < t$ (for $w \ge 4$, $(v + L e_i)_j = 0$ with $j \ne i$; for $w = 2$, $w' = 4 \le t - 1$ leaves at least one coordinate $k \notin \{i, j\} \cup \supp(L e_i)$ with $(v + L e_i)_k = 0$ and $k \ne i$). Hence its unique sibling $b' = e_i \oplus \one$ is forbidden at that coordinate, yielding $\abs{(R_W)_{x + p_i, x}} = \rho^{-w'}$ (with $p_i \ne 0$ as $e_i \notin \ker P$).
+\end{itemize}
+Thus column $x$ of $R_W$ contains two nonzero entries of strictly unequal magnitudes $\rho^{-2} > \rho^{-w'}$, contradicting column flatness. Hence $L = 0$, returning to Steps~3--4 and completing the proof. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Lower Bounds on Exact-Synthesis $T$-Counts of Interacting 1D $3$-Body Chains and 2D Triangular SPT Patches]
+\label{cor:spt-chains}
+\leavevmode
+\begin{enumerate}
+\item \emph{(1D Open $3$-Body Chain)} For $D_n := \prod_{j=1}^{n-2} \CCZ_{j, j+1, j+2}$ with $n \ge 5$, $\det(D_n) = +1$ (ancilla-free) and $\nu_{\mathrm{stab}}(D_n) = n$, whence $\T_{\mathrm{borrowed}}(D_n) \ge n + 3$ (while $D_4 = \diag((-1)^{(x_1 + x_4)x_2 x_3})$ is Clifford-equivalent to $\CCZ \otimes I$ with $\nu_{\mathrm{stab}}(D_4) = 3$). Indeed, if $a \in R_0$ ($B_a = 0$), then $(B_a)_{j-1, j+1} = a_j = 0$ for every $2 \le j \le n - 1$ (since $x_{j-1} x_j x_{j+1}$ is the unique cubic monomial containing $x_{j-1} x_{j+1}$), while $(B_a)_{2, 3} = a_1 + a_4 = 0 \implies a_1 = a_4 = 0$ (since $n \ge 5 \implies 4 \le n - 1$) and $(B_a)_{n-2, n-1} = a_{n-3} + a_n = 0 \implies a_n = a_{n-3} = 0$ (since $n - 3 \ge 2$), giving $R_0 = \{0\}$.
+\item \emph{(Small 2D Triangular SPT Patches; \texttt{verify\_round3\_physics.py}, all $\det = +1$)} On a $w \times h$ vertex grid, divide each square plaquette with corners $a = (i, j)$, $b = (i+1, j)$, $c = (i, j+1)$, $d = (i+1, j+1)$ ($0 \le i \le w - 2$, $0 \le j \le h - 2$ for open patches; indices reduced mod $(w, h)$ for periodic tori) along diagonal $bc$ into two triangular faces $\{a, b, c\}$ and $\{b, c, d\}$, forming the $3$-uniform hypergraph $H = (V, E_3)$ and diagonal phase unitary $D_H := \prod_{e \in E_3} \CCZ_e$. Exact stabilizer nullities yield $\T_{\mathrm{borrowed}}(D_H) \ge 9$ on the $2 \times 3$ open patch ($4$ faces, $(s, \nu) = (4, 6)$), $\ge 12$ on the $3 \times 3$ open patch ($8$ faces, $(8, 9)$), $\ge 9$ on the $3 \times 3$ torus ($18$ faces, $(4, 6)$), and $\ge 15$ on the $3 \times 4$ open patch ($12$ faces, $(10, 12)$).
+\end{enumerate}
+\end{corollary}
+
+\section{Continuous-Fidelity Approximation, \texorpdfstring{$2^m \times 2^m$}{2\^{}m x 2\^{}m} Dual-Embedding Tensor-Minor Separation, and Weak-\texorpdfstring{$\SWAP$}{SWAP} Bounds}
+\label{sec:continuous}
+
+\subsection{Continuous-Angle and Entanglement-Fidelity Lower Bound}
+
+For any $n$-qubit target unitary $U$ (allowing arbitrary continuous angles) and any $p \in (0, 1]$, define the \emph{Pauli column coverage number}
+\[
+K_U(p) := \max_{x \in \F_2^{2n}} \min\left\{\abs{S} : S \subseteq \F_2^{2n},\; \sum_{y \in S} (R_U)_{y, x}^2 \ge p\right\}.
+\]
+
+\begin{proposition}[Continuous Entanglement-Fidelity $T$-Count Bound]
+\label{prop:fidelity}
+Let $V$ be any same-width (or borrowed-ancilla $V \otimes I_{2^a}$, applied to $U \otimes I_{2^a}$) Clifford+$T$ unitary with $t$ $T$-gates approximating $U$ to entanglement fidelity $F_e := \abs{\Tr(U^\dagger V) / 2^n}^2$ with $\eta := 2\sqrt{2 - 2\sqrt{F_e}} < 1$. Then
+\[
+t \ge \left\lceil \log_2 K_U(1 - \eta^2) \right\rceil.
+\]
+In particular:
+\begin{itemize}
+\item If $R_U$ has a flat column containing $2^s$ entries of squared magnitude $2^{-s}$, then $K_U(1 - \eta^2) \ge \lceil 2^s(1 - \eta^2)\rceil$ and hence $t \ge s + \log_2(1 - \eta^2)$ (with equality $K_U(1 - \eta^2) = \lceil 2^s(1 - \eta^2)\rceil$ when $s = \sde_\rho(R_U)$ for an exact Clifford+$T$ target, since embedding-averaged squared column norms bound every column's support by $2^s$).
+\item For the continuous-angle $3$-body Ising ladder $U_{\mathrm{lad}} = \prod_{j=1}^m e^{-i\theta_j Z_{A_j} Z_{B_j} Z_{B_{j+1}}}$, every Pauli column $x$ has squared-weight distribution $\prod_{j \in I(x)} \{\cos^2(2\theta_j), \sin^2(2\theta_j)\}$ over the subset $I(x) \subseteq [m]$ of anticommuting generators (which have linearly independent labels, so all $2^{\abs{I(x)}}$ candidate labels are distinct, with zero-weight labels discarded whenever $\sin(2\theta_j) = 0$ or $\cos(2\theta_j) = 0$), and its coverage number is maximized at $I(x) = [m]$ (attained on $x = \prod_{j=1}^m X_{A_j}$), giving $K_{U_{\mathrm{lad}}}(1 - \eta^2)$ equal to the exact coverage number of $\prod_{j=1}^m \{\cos^2(2\theta_j), \sin^2(2\theta_j)\}$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+Optimizing global phase $e^{i\phi}$, the normalized Hilbert--Schmidt distance satisfies $\epsilon := 2^{-n/2}\norm{U - e^{i\phi} V}_F = \sqrt{2 - 2\sqrt{F_e}}$. For any Hermitian Pauli $H_x$, the two-term triangle inequality gives
+\[
+2^{-n/2}\norm{U H_x U^\dagger - V H_x V^\dagger}_F \le 2\epsilon = \eta,
+\]
+so every column $x$ obeys $\norm{r_x(V) - r_x(U)}_2 \le \eta$. Choose a column $x^* \in \F_2^{2n}$ achieving the maximum in $K_U(1 - \eta^2)$. Because each $T$-gate at most doubles the Pauli support of an operator, $t$ $T$-gates produce support $S$ of size $\abs{S} \le 2^t$ in column $x^*$ of $R_V$. Then $\sum_{y \notin S} (R_U)_{y, x^*}^2 \le \norm{r_{x^*}(V) - r_{x^*}(U)}_2^2 \le \eta^2$, forcing $\sum_{y \in S} (R_U)_{y, x^*}^2 \ge 1 - \eta^2$ and hence $2^t \ge \abs{S} \ge K_U(1 - \eta^2)$. For the exact-target flat-column equality when $s = \sde_\rho(R_U)$, write $\rho^s R_{y, x} = A_{y, x} + \rho B_{y, x}$ ($A_{y, x}, B_{y, x} \in \Z$); averaging column orthogonality across both real embeddings of $\Q(\sqrt{2})$ yields $\sum_y (A_{y, x}^2 + 2 B_{y, x}^2) = 2^s$, so every column has support of size at most $2^s$, and any probability distribution on at most $2^s$ atoms has its $k$ largest weights summing to at least $k / 2^s$, matching the flat column's lower bound $\lceil 2^s(1 - \eta^2)\rceil$. For the ladder, adding another anticommuting generator splits every weight $p$ into $p\cos^2(2\theta_j)$ and $p\sin^2(2\theta_j)$, which cannot increase the mass of the $k$ largest atoms and hence cannot decrease the coverage number.
+\end{proof}
+
+\subsection{Dual-Embedding \texorpdfstring{$2^m \times 2^m$}{2\^{}m x 2\^{}m} Tensor-Minor Separation and Weak-\texorpdfstring{$\SWAP$}{SWAP} Single-Embedding Bound}
+
+For any bipartition $A|B$ of $n$ qubits, flatten the unscaled PTM $R_U$ into the matrix $A_{\mathrm{full}}$ with entries $(A_{\mathrm{full}})_{(y_A, x_A), (y_B, x_B)} := (R_U)_{(y_A, y_B), (x_A, x_B)}$. By vectorization $U \otimes \bar{U}$ and local orthonormal Pauli basis change, if the normalized Choi state of $U$ has Schmidt weights $\lambda_i$, the singular values of $A_{\mathrm{full}}$ are $(2^n \sqrt{\lambda_i \lambda_j})_{i, j}$. Fix a matrix $A$ equal either to $A_{\mathrm{full}}$ or to a fixed coordinate submatrix of $A_{\mathrm{full}}$, and let $\sigma : \Q(\sqrt{2}) \to \Q(\sqrt{2})$ be the Galois conjugation $\sigma(\rho) = -\rho$. Throughout Proposition~\ref{prop:minors}, $s$, $s'$, $D_{I, J} = \det(A[I, J])$, and $N_j$ all refer to this same chosen matrix pair $(A, \sigma(A))$: $s$ and $s'$ denote the singular values of $A$ and $\sigma(A)$, $e_j(s^2)$ is the $j$-th elementary symmetric polynomial in $s^2$, and $N_j$ counts nonzero $j \times j$ minors of $A$.
+
+\begin{proposition}[Cauchy--Binet Dual-Embedding Minor Inequality \& $2^m \times 2^m$ Linear Separation]
+\label{prop:minors}
+\leavevmode
+\begin{enumerate}
+\item \emph{(Cauchy--Binet \& Algebraic Norm Divisibility)} For any Clifford+$T$ unitary $U$ with $t$ $T$-gates and any minor order $j \ge 1$,
+\[
+E_j := \sqrt{e_j(s^2)\, e_j({s'}^2)} \ge \sum_{D_{I, J} \ne 0} \abs{D_{I, J}\, \sigma(D_{I, J})} \ge \sum_{D_{I, J} \ne 0} 2^{v_2(\abs{D_{I, J}\sigma(D_{I, J})})} \ge N_j\, 2^{-jt}.
+\]
+Consequently, whenever $N_j > 0$ (equivalently $1 \le j \le \rank A$), $t \ge \frac{1}{j}\log_2(N_j / E_j)$, and for every nonzero $j \times j$ minor $D_{I, J}$, $t \ge -\frac{1}{j}\log_2\abs{D_{I, J}\,\sigma(D_{I, J})}$.
+\item \emph{(Strict Linear Separation $8m$ vs.\ $6m$ via $2^m \times 2^m$ Tensor Minors)} On the explicit $2$-qubit $8$-$T$ witness $U_*$ (positive rotation axis sequence \texttt{2, 8, 3, 1, 11, 12, 8, 15} in $a + 4b$ encoding; \texttt{verify\_lagrangian\_degree.py}), every nonzero entry of $R_{U_*}$ has product-norm $\abs{R_{yx}\,\sigma(R_{yx})} \ge 4/256 = 2^{-6}$ (best scalar bound: \textbf{$6$}), whereas the $2 \times 2$ submatrix $M := A[\{10, 14\}, \{11, 14\}] = \frac{1}{16}\left(\begin{smallmatrix} 8 & -5 \\ -3 & 2 \end{smallmatrix}\right)$ (rows/columns indexed $4y + x$ in order $I, X, Z, Y$) has $\det M = 1/256 = 2^{-8}$, achieving \textbf{$8$} (tight to $\sde$ and exact cost). Across $m$ tensor copies $U_*^{\otimes m}$, the best scalar product-norm bound is $6m$ (note that this $8m$ vs.\ $6m$ separation is specifically against scalar entry product-norm bounds, whereas $\sde$ already attains $8m$ on $U_*^{\otimes m}$; moreover, for $m = 2$, exhaustive enumeration of all $854{,}778$ unordered combinations with replacement of the $1{,}307$ canonical nonzero product-pair representatives $(A_{rc}A_{r'c'}, A_{rc'}A_{r'c})$ modulo simultaneous sign confirms that the strongest two-copy $2 \times 2$ minor bound \emph{using the absolute product-norm inequality alone} is $15$, with minimum scaled numerator norm $4$---whereas the $2$-adic valuation bound $D\,\sigma(D) \in 2^{-2t}\Z$ of Proposition~\ref{prop:minors}(1) already reaches $16$, e.g., on the $2 \times 2$ submatrix $\frac{1}{256}\left(\begin{smallmatrix} 64 & 25 \\ 9 & 4 \end{smallmatrix}\right)$ at rows $(10,10),(14,14)$ and columns $(11,11),(14,14)$ with determinant $31 / 2^{16}$; \texttt{verify\_thermodynamic\_floquet.py}), whereas the \emph{$2^m \times 2^m$ tensor-power minor} $M^{\otimes m}$ sitting at index set $\{10, 14\}^m \times \{11, 14\}^m$ in the $A^{\otimes m} | B^{\otimes m}$ flattening achieves
+\[
+\abs{\det(M^{\otimes m})} = (2^{-8})^{m \cdot 2^{m-1}} = 2^{-4m \cdot 2^m}
+\implies
+t \ge -\frac{1}{2^m}\log_2\abs{\det(M^{\otimes m})\,\sigma(\det(M^{\otimes m}))} = 8m.
+\]
+\item \emph{(Dual-Embedding Perturbation Stability)} Let $w := \sigma_{\min}(M) = (\sqrt{26} - 5)/16$, so $\sigma_{\min}(M^{\otimes m}) = w^m$. For any Clifford+$T$ unitary $V$ whose corresponding $2^m \times 2^m$ flattened submatrix $M_V$ at $\{10, 14\}^m \times \{11, 14\}^m$ satisfies \emph{both} $\norm{M_V - M^{\otimes m}}_{\mathrm{op}} \le \alpha w^m$ and $\norm{\sigma(M_V) - M^{\otimes m}}_{\mathrm{op}} \le \alpha w^m$ ($0 \le \alpha < 1$, a dual-embedding hypothesis not implied by physical fidelity alone), we have
+\[
+t(V) \ge 8m - 2\log_2(1 + \alpha).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) By Cauchy--Binet, $e_j(s^2) = \sum_{I, J} D_{I, J}^2$ and $e_j({s'}^2) = \sum_{I, J} \sigma(D_{I, J})^2$; Cauchy--Schwarz gives $E_j \ge \sum \abs{D_{I, J}\,\sigma(D_{I, J})}$. Because every entry of $A$ lies in $\rho^{-t}\Z[\rho]$, every $j \times j$ minor obeys $D_{I, J} \in \rho^{-jt}\Z[\rho]$, so its algebraic norm satisfies $D_{I, J}\,\sigma(D_{I, J}) \in 2^{-jt}\Z$. For any nonzero integer $N$, $\abs{N} \ge 2^{v_2(\abs{N})} \ge 1$, giving $\abs{D_{I, J}\,\sigma(D_{I, J})} \ge 2^{v_2(\abs{D_{I, J}\sigma(D_{I, J})})} \ge 2^{-jt}$. (2) Follows directly from $\det(M^{\otimes m}) = (\det M)^{m \cdot 2^{m-1}}$ and rationality of $M$ ($\sigma(M) = M$). (3) By Weyl's singular-value perturbation inequality, every singular value $s_i(M_V)$ and $s_i(\sigma(M_V))$ lies in $[(1 - \alpha) s_i(M^{\otimes m}), (1 + \alpha) s_i(M^{\otimes m})]$ (since $\alpha < 1$, all singular values are strictly positive, so $\det M_V \ne 0$). Multiplying all $2^m$ singular values in both embeddings gives $2^{-2^m t(V)} \le \abs{\det M_V \cdot \det\sigma(M_V)} \le (1 + \alpha)^{2 \cdot 2^m} 2^{-8m \cdot 2^m}$; taking $-\frac{1}{2^m}\log_2$ concludes.
+\end{proof}
+
+\begin{proposition}[Single-Embedding Physical-Error Bound for Collective Weak Exchange]
+\label{prop:swap}
+Let $A, B$ each contain $m \ge 1$ qubits ($d = 2^m$) and let $V = e^{-i\theta\,\SWAP_{A, B}}$ with $\Delta := \abs{\sin(2\theta)} / \sqrt{2} > 0$. For any Clifford+$T$ unitary $W$ with $t$ $T$-gates whose evolved column $x = (Z_{A_1}, I_B)$ approximates $V$ within Euclidean column error $\eta < \Delta$ (in the \emph{physical embedding alone}, requiring no assumption on $\sigma(R_W)$), setting $R := 2^{2m - 1}$ and $r := \lceil R(1 - \eta^2 / \Delta^2)\rceil$:
+\[
+t \ge \log_2 r + \log_2 \frac{1}{\Delta + \eta}.
+\]
+\end{proposition}
+
+\begin{proof}
+Using $\SWAP_{A, B} = d^{-1}\sum_{Q \in \mathcal{P}_m} Q \otimes Q$ (phase-free Hermitian $m$-qubit Paulis), we have
+\[
+V(Z_{A_1} \otimes I_B)V^\dagger = \cos^2\theta\,(Z_{A_1} \otimes I_B) + \sin^2\theta\,(I_A \otimes Z_{B_1}) - i\sin\theta\cos\theta\,[\SWAP_{A, B}, Z_{A_1} \otimes I_B].
+\]
+Since $[Q, Z_{A_1}] \ne 0$ iff qubit $1$ of $Q$ lies in $\{X, Y\}$ (giving $[X, Z] = -2iY$ and $[Y, Z] = +2iX$), define the bijection $Q \mapsto \tilde{Q}$ swapping $X \leftrightarrow Y$ on qubit $1$ (keeping qubits $2, \dots, m$ fixed) and sign $\varepsilon(Q_1) := -1$ for $Q_1 = X$, $+1$ for $Q_1 = Y$. Restricting output Paulis $(Q_A, Q_B)$ to the $R \times R$ block where both $Q_A, Q_B$ have qubit $1 \in \{X, Y\}$ eliminates the $\cos^2\theta$ and $\sin^2\theta$ terms and leaves an $R \times R$ signed permutation matrix scaled by $\frac{\sin(2\theta)}{d}$:
+\[
+B_V = \frac{\sin(2\theta)}{d}\sum_{\substack{Q \in \mathcal{P}_m \\ Q_1 \in \{X, Y\}}} \varepsilon(Q_1)\, \ket{\tilde{Q}}\bra{Q}, \qquad
+\norm{B_V}_F^2 = R \cdot \frac{\sin^2(2\theta)}{d^2} = \frac{\sin^2(2\theta)}{2} = \Delta^2,
+\]
+with all $R$ singular values equal to $\Delta / \sqrt{R}$ (verified for $m = 1, 2, 3$ in \texttt{verify\_lagrangian\_degree.py}). Let $B_W$ be the same $R \times R$ projection of column $x$ of $R_W$, so $\norm{B_W - B_V}_F \le \eta$ and $\norm{B_W}_F \le \Delta + \eta$. Crucially, because $R_W$ is orthogonal over $\Q(\sqrt{2})$, applying Galois conjugation $\sigma$ preserves orthogonality: every column of $\sigma(R_W)$ has unit Euclidean norm, hence $\norm{\sigma(B_W)}_F \le 1$ automatically.
+
+\begin{itemize}
+\item \emph{Via $r \times r$ minors:} By Eckart--Young, $\eta^2 \ge \norm{B_W - B_V}_F^2 \ge (R - \rank B_W)\Delta^2 / R$, so $r' := \rank(B_W) \ge r$. Since $\sigma$ is a field automorphism of $\Q(\sqrt{2})$, $\rank(\sigma(B_W)) = r'$ as well. Picking a nonzero $r' \times r'$ minor $D$ of $B_W$, Cauchy--Binet and AM--GM yield $\abs{D}^2 \le \prod_{i=1}^{r'} s_i(B_W)^2 \le (\norm{B_W}_F^2 / r')^{r'} \le ((\Delta + \eta)^2 / r')^{r'}$ and $\abs{\sigma(D)}^2 \le \prod_{i=1}^{r'} s_i(\sigma(B_W))^2 \le (\norm{\sigma(B_W)}_F^2 / r')^{r'} \le (1 / r')^{r'}$, so $2^{-r't} \le \abs{D\,\sigma(D)} \le ((\Delta + \eta) / r')^{r'}$, giving $t \ge \log_2 r' + \log_2\frac{1}{\Delta + \eta} \ge \log_2 r + \log_2\frac{1}{\Delta + \eta}$.
+\item \emph{(Equivalence with first-order entry counting)} The same bound follows directly from first-order counting: if $B_W$ has $K$ nonzero entries $c_1, \dots, c_K$, at least $R - K$ entries of $B_V$ are zeroed so $K \ge r$, and Cauchy--Schwarz gives $K 2^{-t} \le \sum \abs{c_j \sigma(c_j)} \le \norm{B_W}_F \norm{\sigma(B_W)}_F \le \Delta + \eta$. Thus Proposition~\ref{prop:swap} is a genuine single-embedding joint rank-and-precision bound, not a higher-order-only advantage. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Resource-Model Distinctions and Honest Scope Boundaries}
+\label{sec:scope}
+
+Table~\ref{tab:scope} explicitly separates the charged resource models, proven lower bounds, and strict non-claims of this paper. (For exact thermodynamic-limit Floquet slope laws and approximate stabilizer-rank bounds $\chi_\delta$ of interacting spin systems, see Companion Paper~I~\cite{CRGI}.)
+
+\begin{table}[htbp]
+\centering
+\caption{Resource-model separation and strict scope boundaries.}
+\label{tab:scope}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.5cm} p{3.1cm} p{4.7cm} p{4.6cm}@{}}
+\toprule
+Result Family & Charged Resource & Proven Lower Bound & Strict Boundaries / Non-Claims \\
+\midrule
+\textbf{1. Exact Pauli-Path Degree} (\S\ref{sec:lagrangian}, \S\ref{sec:cubic}) & Ancilla-free, measurement-free Clifford+$T$ cost $\T(U)$ (\S\ref{sec:prelim}; arbitrary global Clifford free; subsumes Hadamard-free circuits) & $\T(U) \ge s + \mathfrak{d}(f_U) + 1$ ($\mathfrak{d} > 0$); exact degree-$3$ Boolean phases ($\deg_{\F_2} g = 3$) obey $\T(U) \ge \nu_{\mathrm{stab}} + 3$ & Exact matrix realization obeys Giles--Selinger determinant criterion on an exact ring representative ($n = 1$: $\zeta_8^k$; $n = 2$: $i^k$; $n = 3$: $\pm 1$; $n \ge 4$: $+1$); $s$ is $2$-adic (discontinuous). Specialized Hadamard-free clean-ancilla bounds (\cite{Maz26}, $6m + 1$) exploit that restriction \\
+\midrule
+\textbf{2. Borrowed-Ancilla Multi-Block} (\S\ref{sec:coisotropic}--\ref{sec:cubic}) & Measurement-free global unitary $U \otimes I_{2^a}$ up to global phase, cost $\T_{\mathrm{borrowed}}(U)$ (\S\ref{sec:prelim}; any finite $a$ borrowed ancillas) & Same $s, \mathfrak{d}$, degree-$3$ bound; $\T_{\mathrm{borrowed}}(\CCZ^{\otimes m} \otimes (HT)^{2m}) \ge 5m + 1$ (ancilla-free, $m \ge 1$); $\T_{\mathrm{borrowed}}((C^{r-1}Z)^{\otimes m}) \ge (2r - 3)m + 1$ ($r \ge 4$, ancilla-free $\forall m \ge 2$; $1$ ancilla at $m = 1$) & Requires full global $U \otimes I_{2^a}$ action (up to global phase); does not cover general clean ancillas ($V\ket{\psi, 0} = U\ket{\psi}\ket{0}$), magic injection, or adaptive measurements \\
+\midrule
+\textbf{3. Continuous Approximation \& Minors} (\S\ref{sec:continuous}) & Arbitrary continuous target $U$; Clifford+$T$ approximator $V$ with fidelity $F_e$ or column error $\eta$ & Fidelity $\eta = 2\sqrt{2 - 2\sqrt{F_e}} < 1$: $t \ge \lceil\log_2 K_U(1 - \eta^2)\rceil$; flat column of support $2^s$: $t \ge s + \log_2(1 - \eta^2)$; $2^m \times 2^m$ dual-embedding minor $t \ge 8m - 2\log_2(1 + \alpha)$ ($0 \le \alpha < 1$); single-embedding weak-$\SWAP$ ($m \ge 1$, column error $\eta < \Delta$): $t \ge \log_2 r + \log_2\frac{1}{\Delta + \eta}$ & Approximator gates remain Clifford+$T$; flat-column $s$ is a support exponent (equals $\sde_\rho$ only when exact-target condition holds); Prop.~\ref{prop:minors}(3) requires dual-embedding proximity (not implied by physical $F_e$ alone); weak-$\SWAP$ assumes Euclidean column error $\eta < \Delta$; not a general noisy channel bound \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Open Problems for Future Work.}
+\begin{enumerate}
+\item \emph{Extending Lagrangian degree to clean ancillas:} Determine whether an analogous Boolean-degree obstruction holds for clean-ancilla synthesis $V\ket{\psi, 0} = (U\ket{\psi})\ket{0}$ when internal Hadamards are allowed.
+\item \emph{Higher-degree Boolean phases ($\deg_{\F_2} g \ge 4$):} Generalize Theorem~\ref{thm:cubic}'s short-word exclusion beyond degree $3$, where non-quadratic phase derivatives break uniform column flatness.
+\item \emph{Single-embedding higher-order minor separation:} Determine whether a higher-order PTM minor can strictly outperform all first-order entry bounds under physical-embedding approximation error alone (without dual-embedding proximity on $\sigma(M_V)$).
+\end{enumerate}
+
+\section{Reproducible Exact Machine-Verification Ledger}
+\label{sec:verification}
+
+All \emph{five complementary verification programs} reside in \texttt{../code/}, enforce \texttt{if not \_\_debug\_\_: raise RuntimeError("run without -O")}, execute cleanly under \texttt{python3 -B -W error} (exit code \texttt{0}, empty stderr), and abort with \texttt{RuntimeError: run without -O} under \texttt{python3 -B -W error -O} (Table~\ref{tab:verification}).
+
+\paragraph{Dependency \& Arithmetic Transparency.}
+\texttt{verify\_\allowbreak floquet\_\allowbreak fixed\_\allowbreak point.py} imports $\F_2$ and Lagrangian helpers from \texttt{jiuling\_\allowbreak audit\_\allowbreak xingche\_\allowbreak thm.py} via a portable relative \texttt{Path(\_\_file\_\_).\allowbreak resolve().\allowbreak parent} import (the remaining scripts are mutually standalone). In \texttt{verify\_\allowbreak lagrangian\_\allowbreak degree.py}, certificate assertions use exact integer/rational arithmetic (including an explicit assertion on the $135$-Lagrangian $\CCZ$ degree histogram, exact \texttt{Fraction}/floor/ceiling weak-$\SWAP$ summaries, and a full \emph{signed} matrix equality check on the $m = 1, 2, 3$ partial-$\SWAP$ blocks), while \texttt{spectra()} uses floating-point only for printed diagnostic summaries, and its multi-block check exercises $(HT)^{m+2}$ while Theorem~\ref{thm:multiblock} proves all $h \ge 1$ analytically. In \texttt{jiuling\_\allowbreak audit\_\allowbreak xingche\_\allowbreak thm.py}, the $50$ Pauli-path tests verify Lagrangian dimension and isotropy (not $\sde$), the $380$ random trials verify a locally maximal transversal derivative witness on the selected subspace (explicit symmetric cycle exchanges are exercised separately in \texttt{verify\_\allowbreak floquet\_\allowbreak fixed\_\allowbreak point.py}), and the reduction-lift check uses a model auxiliary Lagrangian. \texttt{verify\_\allowbreak thermodynamic\_\allowbreak floquet.py} (which certifies that the strongest two-copy $2 \times 2$ minor bound using the absolute product-norm inequality alone is $15$ via exhaustive enumeration of all $854{,}778$ unordered combinations with replacement of the $1{,}307$ canonical nonzero product-pair representatives modulo simultaneous sign in $\Z[\sqrt{2}]$, whereas the $2$-adic valuation bound already reaches $16$, alongside Companion Paper~I's physics checks) uses exclusively exact Python integers, pure-\texttt{Fraction} intervals, overflow-guarded \texttt{int64} Walsh transforms, and SymPy exact polynomials (AST-verified: zero float literals, zero \texttt{Decimal}, zero numerical tolerances, zero \texttt{math.inf}).
+
+\begin{table}[htbp]
+\centering
+\caption{Frozen exact verification scripts and SHA-256 digests (circuit-synthesis \& minor track).}
+\label{tab:verification}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}p{4.65cm} r p{10.95cm}@{}}
+\toprule
+Script & Time & Paper-II Scope Verified \& SHA-256 \\
+\midrule
+\texttt{verify\_lagrangian\_degree.py} & ${\sim}11\,$s & $16{,}932$ Gaussian phase sums, $500$ words / $1{,}449{,}768$ planes, $2$-qubit Hermitian counterexample (\texttt{6} vs.\ \texttt{4-4i}), asserted $135$-Lagrangian $\CCZ$ histogram \texttt{\{1:15,2:56,3:64\}}, $300$ cross-block attacks, $5{,}040$ $\CCZ$ $7$-gate normal-form words ($k = 4$), $C^{r-1}Z$, 1D chains $n = 3..12$, $6.88 \times 10^9$ $C^3Z$ $4$th-order minors, $2$-qubit $8$-$T$ witness (\texttt{det = 1/256}), full \emph{signed} $m = 1..3$ partial-$\SWAP$ matrix check \& exact \texttt{Fraction} weak-$\SWAP$ summaries. \newline \textbf{SHA-256:} \newline {\ttfamily 3ee7be82bfaf9f12a3a48950718323e7b03650da03aadf121400d42b64ec9a16} \\
+\addlinespace
+\texttt{jiuling\_audit\_xingche\_thm.py} & ${\sim}2\,$s & $400$ affine-reparametrized phase sums, $50$ Pauli-path Lagrangian dimension/isotropy checks, exhaustive $135/135$ $m = 1$ + $380$ adversarial $m = 2..4$ locally maximal transversal witness checks, $40/40$ full-space codimension-identity checks with borrowed ancillas and model auxiliary Lagrangian. \newline \textbf{SHA-256:} \newline {\ttfamily 01363eaeb2afe2a0d9a04c7c842a1f399423a659941fe84c207fbe3824c33850} \\
+\addlinespace
+\texttt{verify\_floquet\_fixed\_point.py} & ${\sim}1\,$s & Explicit symmetric ring-coupled $m = 2, 3, 4$ cycle-exchange stress tests for Theorem~\ref{thm:multiblock}'s $2$-cycle pairing proof (plus single-block Floquet checks for Companion Paper~I). \newline \textbf{SHA-256:} \newline {\ttfamily f66d45dcd7ce811340aa92137a6d4bf8d86477277120ffad29a9fac948d2d2da} \\
+\addlinespace
+\texttt{verify\_round3\_physics.py} & ${\sim}60\,$s & Asserted 2D triangular SPT patch exact $\sde$, $\nu_{\mathrm{stab}}$, and $\det = +1$ for Corollary~\ref{cor:spt-chains}(2) (plus finite-width Floquet and packing checks for Companion Paper~I). \newline \textbf{SHA-256:} \newline {\ttfamily 24322401d082e3ed19125cb87ee826e5fad2b9be08eec9678a585b4d5f06efdc} \\
+\addlinespace
+\texttt{verify\_thermodynamic\_floquet.py} & ${\sim}8\,$s & Strongest two-copy $2 \times 2$ minor bound using the absolute product-norm inequality alone $= 15$ (all $854{,}778$ unordered combinations with replacement of $1{,}307$ canonical nonzero product-pair representatives modulo simultaneous sign, min scaled numerator norm $4$, with explicit $\Z[\sqrt{2}]$ mul/norm/sub arithmetic anchors; corresponding $2$-adic valuation bound already reaches $16$) for Proposition~\ref{prop:minors}(2) (plus thermodynamic Floquet and $\chi_\delta$ checks for Companion Paper~I). \newline \textbf{SHA-256:} \newline {\ttfamily 17c4c34619e392f923f951081287a64a6d22f1dd3b2c074ed902fd0f6fa60b18} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+
+\section{Two Standalone Continuous-State Entanglement Perspectives}
+\label{app:entanglement}
+
+This appendix records two standalone continuous-state entanglement results that emerged alongside our circuit-synthesis investigation and connect directly to Arithmetic Tensor Geometry~\cite{ATG26} and asymptotic entanglement theory.
+
+\subsection{Stabilizer Crofton Identity via \texorpdfstring{$3$-Copy}{3-Copy} Graph-State Basis Change}
+\label{app:crofton}
+
+Local-Clifford reduce any $n$-qubit pure stabilizer state $\ket{\phi}$ to a graph state
+\[
+\ket{\Gamma} = 2^{-n/2}\sum_{x \in \F_2^n} (-1)^{\frac{1}{2} x^{\mathsf t} \Gamma x} \ket{x}.
+\]
+On $\ket{\Gamma}^{\otimes 3}$, apply at each site the invertible local binary basis change $(x_1, x_2, x_3) = (u \oplus v, u \oplus v \oplus w, u \oplus w)$ (equivalently $111u + 110v + 011w$, whose $3 \times 3$ Gram matrix over $\F_2$ is $1 \oplus \left(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\right)$). Each edge $(i, j)$ of $\Gamma$ transforms to $(-1)^{u_i u_j + v_i w_j + w_i v_j}$, factoring out one copy of $\ket{\Gamma}$ on register $u$ and a bipartite graph state $2^{-n}\sum_{v, w} (-1)^{v^{\mathsf t} \Gamma w} \ket{v, w}$ on $(v, w)$. Applying the local Hadamard transform $H^{\otimes n}$ to the \emph{third register ($w$-layer)} Fourier-transforms $(-1)^{v^{\mathsf t} \Gamma w}$ into the exact unsigned abelian code state $\ket{C_\Gamma} = 2^{-n/2}\sum_v \ket{v, \Gamma v}$, bypassing sign-stripping subtleties of $2$-copy Bell bases. Every step is local unitary on each site's three copies; hence for any ordinary spectral system $H$ on a whole Euclidean flat in the Arithmetic Tensor Geometry normalization (local-unitary-invariant and additive under site merging), $2H(\phi) = H(C_\Gamma)$ and every bipartite cut obeys $2 S_A(\phi) = S_A(C_\Gamma)$ (using flat stabilizer cut spectra). Applying the abelian-code Gaussian cut formula of Arithmetic Tensor Geometry (OpenAI, \texttt{OAI:Arithmetic-\allowbreak tensor-\allowbreak geometry-\allowbreak December-11-2026}~\cite{ATG26}, Appendix~A, Theorem~A.1, Eq.~(A.1), p.~92; Gaussian cut coefficient $\sqrt{2\pi}/2 = \sqrt{\pi/2}$) and canceling the factor of $2$ on both sides yields the exact stabilizer Crofton identity
+\[
+H(\phi; x) = \sqrt{\frac{\pi}{2}}\,\E_{g \sim \mathcal{N}(0, I_d)} \int_{\R} S_{\{i : g\cdot x_i > u\}}(\phi)\, du.
+\]
+
+\subsection{Elementary All-Cut-Equal Multipartite Strong-Converse Fidelity Bound}
+\label{app:slocc}
+
+For $p \in \{3, 4\}$ parties and local alphabet $\{0, 1, \dots, q, *\}$ of dimension $d = q + 2$ ($q \ge 1$), define the normalized uniform state
+\[
+\ket{X} := \frac{1}{\sqrt{p + \binom{p}{2} q}} \left(\sum_{a=1}^p \ket{*}_a \ket{0}^{\otimes (p-1)} + \sum_{1 \le a < b \le p} \sum_{i=1}^q \ket{i}_a \ket{i}_b \ket{0}^{\otimes (p-2)}\right) \in (\C^d)^{\otimes p}.
+\]
+Across every nontrivial bipartition $S | S^c$, the $q + 2$ terms (``excitation inside $S$'', ``excitation inside $S^c$'', and each matched $i \in [1, q]$ crossing the cut) are mutually orthogonal on both sides, so \emph{every nontrivial bipartite cut rank equals $d$} (identical to $\ket{\mathrm{GHZ}_d}$, although the Schmidt spectra need not agree and do not agree on all cuts---for instance, at $p = 4, q = 2$, the balanced $2|2$ cut has unnormalized squared Schmidt weights $(4, 4, 4, 4)$ matching $\ket{\mathrm{GHZ}_4}$, whereas $1|3$ cuts have unequal weights $(1, 9, 3, 3)$).
+
+Now let $\ket{\Phi} = \sum_{\alpha=1}^\chi (L_1^{(\alpha)} \otimes \cdots \otimes L_p^{(\alpha)}) \ket{X}^{\otimes l} \in (\C^{d^l})^{\otimes p}$ be any normalized coherent superposition of $\chi$ local linear (SLOCC) filters on $\ket{X}^{\otimes l}$, and let $F := \abs{\braket{\mathrm{GHZ}_{d^l}}{\Phi}}^2$ be its squared fidelity with $\ket{\mathrm{GHZ}_{d^l}} = \ket{\mathrm{GHZ}_d}^{\otimes l}$. Assigning letter weights $w(0) = 0$, $w(i) = 1$, $w(*) = 2$, every term in $\ket{X}$ has total weight $2$, so every $l$-copy basis tuple has total weight $2l$ and at least one party $a \in [p]$ sees weight $\le 2l/p$. The number of single-party length-$l$ strings of weight $\le 2l/p$ is at most $D := [(1 + qz + z^2) z^{-2/p}]^l$ for any $z \in (0, 1)$. For each party $a$, the span of images of all low-weight strings across all $\chi$ branches has dimension $\le \chi D$, defining a local orthogonal projector $\Pi_a$ of rank $\le \chi D$. Because the local projectors $\Pi_1, \dots, \Pi_p$ commute and $\ket{\Phi}$ lies in the linear span of their image subspaces (equivalently, the join $\bigvee_{a=1}^p \Pi_a$), while every single-party reduced state of $\ket{\mathrm{GHZ}_{d^l}}$ is maximally mixed $I_{d^l}/d^l$, the union bound yields $F \le \sum_{a=1}^p \bra{\mathrm{GHZ}_{d^l}} \Pi_a \ket{\mathrm{GHZ}_{d^l}} \le p \chi D / d^l$. Taking the $k$-th tensor power $\ket{\Phi}^{\otimes k}$ (at most $\chi^k$ branches, squared fidelity $F^k$), taking $k$-th roots, and letting $k \to \infty$ eliminates the prefactor $p$, yielding
+\[
+F \le \min\{1,\, \chi\,\gamma_p^l\}, \qquad \gamma_p := \inf_{0 < z < 1} \frac{1 + qz + z^2}{d\, z^{2/p}} < 1
+\]
+(strictly $< 1$ since $f(z) := (1 + qz + z^2) / (d\, z^{2/p})$ satisfies $f(1) = 1$ with positive natural logarithmic derivative $f'(1)/f(1) = 1 - 2/p > 0$). This elementary slice-weight argument connects to CVZ support functionals~\cite{CVZ18} and is distinct from probabilistic-LOCC error exponents studied by Bug\'ar and Vrana~\cite{BV23,BV24}.
+
+\begin{thebibliography}{99}
+
+\bibitem{ATG26}
+OpenAI, \emph{Arithmetic tensor geometry}, OpenAI Math Release preprint \texttt{OAI:Arithmetic-\allowbreak tensor-\allowbreak geometry-\allowbreak December-11-2026} (December 11, 2026), Appendix~A (The Gaussian cut formula for abelian codes), Theorem~A.1, Eq.~(A.1), p.~92.
+
+\bibitem{BCG20}
+M.~Beverland, E.~Campbell, M.~Howard, and V.~Kliuchnikov, \emph{Lower bounds on the non-Clifford resources for quantum computations}, Quantum Sci.\ Technol.\ \textbf{5}, 035009 (2020), \texttt{arXiv:1904.01124}.
+
+\bibitem{BV23}
+D.~Bug\'ar and P.~Vrana, \emph{Explicit error bounds for entanglement transformations between sparse multipartite states}, \texttt{arXiv:2309.11429} (2023).
+
+\bibitem{BV24}
+D.~Bug\'ar and P.~Vrana, \emph{Error exponents for entanglement transformations from degenerations}, \texttt{arXiv:2409.01130} (2024).
+
+\bibitem{CRGI}
+Coglib Research Group, \emph{Exact Thermodynamic-Limit $2$-Adic Floquet Complexity and Volume-Law Approximate Stabilizer Rank of Interacting Spin Systems}, Companion Paper~I, 2026.
+
+\bibitem{CVZ18}
+M.~Christandl, P.~Vrana, and J.~Zuiddam, \emph{Universal points in the asymptotic spectrum of tensors}, Proc.\ 50th ACM STOC (2018); J.\ Amer.\ Math.\ Soc.\ \textbf{36}, 31--79 (2023), \texttt{arXiv:1709.07851}.
+
+\bibitem{GKMR14}
+D.~Gosset, V.~Kliuchnikov, M.~Mosca, and V.~Russo, \emph{An algorithm for the $T$-count}, Quantum Inf.\ Comput.\ \textbf{14}, 1261--1276 (2014), \texttt{arXiv:1308.4134}.
+
+\bibitem{GS13}
+B.~Giles and P.~Selinger, \emph{Exact synthesis of multiqubit Clifford+$T$ circuits}, Phys.\ Rev.\ A \textbf{87}, 032332 (2013), \texttt{arXiv:1212.0506}.
+
+\bibitem{Jon13}
+C.~Jones, \emph{Low-overhead constructions for the fault-tolerant Toffoli gate}, Phys.\ Rev.\ A \textbf{87}, 022328 (2013), \texttt{arXiv:1212.5069}.
+
+\bibitem{JW23}
+J.~Jiang and X.~Wang, \emph{Lower bound for the $T$ count via unitary stabilizer nullity}, Phys.\ Rev.\ Applied \textbf{19}, 034052 (2023), \texttt{arXiv:2103.09999}.
+
+\bibitem{Maz26}
+A.~R. Mazumder, \emph{Exact $T$-counts of CCZ layers from an isotropy bound}, \texttt{arXiv:2610.01024} (2026).
+
+\bibitem{SC19}
+J.~R. Seddon and E.~T. Campbell, \emph{Quantifying magic for multi-qubit operations}, Proc.\ R.\ Soc.\ A \textbf{475}, 20190251 (2019), \texttt{arXiv:1901.03322}.
+
+\end{thebibliography}
+
+\end{document}
