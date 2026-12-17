@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you reference these technical records or exact verification scripts, please cite this repository as below."
+title: "Exact 2-Adic Floquet Complexity, Volume-Law Approximate Stabilizer Rank, and Symplectic Lagrangian Bounds for Clifford+T Synthesis"
+authors:
+  - name: "Coglib Research Group"
+version: "1.0.1"
+date-released: "2026-12-17"
+license: CC-BY-4.0
+repository-code: "https://github.com/Hamiogian/floquet-magic-symplectic-synthesis"
+keywords:
+  - quantum-computing
+  - quantum-information
+  - quantum-many-body
+  - floquet
+  - stabilizer-rank
+  - non-stabilizerness
+  - magic-states
+  - clifford-t
+  - quantum-circuit-synthesis
+  - symplectic-geometry
+  - ising-model
+  - hypergraph-states

@@ -1,0 +1,27 @@
+{
+  "title": "Exact 2-Adic Floquet Complexity, Volume-Law Approximate Stabilizer Rank, and Symplectic Lagrangian Bounds for Clifford+T Synthesis",
+  "description": "Two standalone companion technical papers (English PDF, LaTeX source, English Markdown, and Chinese Markdown) together with five exact Python verification scripts certifying all finite arithmetic witnesses, lattice packings, rational interval enclosures, and exhaustive enumerations. Paper I establishes an exact thermodynamic-limit 2-adic Floquet slope law for overlapping 1D 3-body kicked spin chains/rings and volume-law approximate stabilizer rank lower bounds for CCZ hypergraph/SPT states, pure 2-body quantum Ising quenches, and level-5 CCT hypergraph states. Paper II establishes a Pauli-path symplectic Lagrangian Boolean degree bound, borrowed-ancilla invariance and multi-block baseline separations, 3-qubit CCZ rigidity and universal degree-3 short-word exclusion, continuous fidelity coverage, and dual-embedding tensor-power minor bounds. Attribution: Coglib Research Group (AI-generated and adversarially audited technical record; no human personal authorship is claimed; released as an open, non-peer-reviewed technical record).",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Coglib Research Group"
+    }
+  ],
+  "keywords": [
+    "quantum-computing",
+    "quantum-information",
+    "quantum-many-body",
+    "floquet",
+    "stabilizer-rank",
+    "non-stabilizerness",
+    "magic-states",
+    "clifford-t",
+    "quantum-circuit-synthesis",
+    "symplectic-geometry",
+    "ising-model",
+    "hypergraph-states"
+  ]
+}
